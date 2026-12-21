@@ -49,9 +49,6 @@ class Buffer {
   }
 
  private:
-  uint32_t findMemoryType(vk::PhysicalDevice gpu, uint32_t type_filter,
-                          vk::MemoryPropertyFlags properties) const;
-
   VkBuffer buffer;
   VmaAllocation allocation;
   vk::DeviceSize size;
