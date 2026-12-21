@@ -19,7 +19,7 @@ class Texture {
   vk::ImageView img_view;
   vk::Sampler sampler;
 
-  void transistionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLayout,
-                              vk::ImageLayout newLayout);
+  void transitionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLayout,
+                             vk::ImageLayout newLayout);
 };
 }  // namespace TE

@@ -73,7 +73,7 @@ Texture::Texture(const std::string& path, uint32_t index) {
   }
 
   ctx.executeTransient([this, &buffer, width, height](vk::CommandBuffer cmd) {
-    transistionImageLayout(cmd, vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
+    transitionImageLayout(cmd, vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
 
     vk::BufferImageCopy region{
         .imageSubresource = {vk::ImageAspectFlagBits::eColor, 0, 0, 1},
@@ -82,8 +82,8 @@ Texture::Texture(const std::string& path, uint32_t index) {
     cmd.copyBufferToImage(buffer.getBuffer(), image, vk::ImageLayout::eTransferDstOptimal, 1,
                           &region);
 
-    transistionImageLayout(cmd, vk::ImageLayout::eTransferDstOptimal,
-                           vk::ImageLayout::eShaderReadOnlyOptimal);
+    transitionImageLayout(cmd, vk::ImageLayout::eTransferDstOptimal,
+                          vk::ImageLayout::eShaderReadOnlyOptimal);
   });
 
   img_view = createImageView(ctx.getDevice(), image, vk::Format::eR8G8B8A8Srgb);
@@ -113,8 +113,8 @@ Texture::~Texture() {
   vmaDestroyImage(ctx.getAllocator(), image, allocation);
 }
 
-void Texture::transistionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLayout,
-                                     vk::ImageLayout newLayout) {
+void Texture::transitionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLayout,
+                                    vk::ImageLayout newLayout) {
   vk::PipelineStageFlags src_stage;
   vk::PipelineStageFlags dst_stage;
   vk::ImageMemoryBarrier barrier{
