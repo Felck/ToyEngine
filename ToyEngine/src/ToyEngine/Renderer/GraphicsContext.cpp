@@ -8,6 +8,7 @@
 #include <vulkan/vulkan_structs.hpp>
 
 #include "ToyEngine/Renderer/Device.hpp"
+#include "ToyEngine/Renderer/Scene.hpp"
 #include "ToyEngine/Renderer/Shader.hpp"
 #include "ToyEngine/Renderer/SwapChain.hpp"
 #include "ToyEngine/Renderer/VertexArray.hpp"
@@ -355,7 +356,7 @@ void GraphicsContext::createGraphicsPipeline() {
   vk::PushConstantRange push_constants{
       .stageFlags = vk::ShaderStageFlagBits::eVertex,
       .offset = 0,
-      .size = sizeof(glm::mat4) * sizeof(uint32_t),  // scene.cpp DrawParameters
+      .size = sizeof(DrawParameters),
   };
 
   vk::PipelineLayoutCreateInfo pipeline_layout_info{

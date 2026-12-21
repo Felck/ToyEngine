@@ -6,6 +6,11 @@
 #include "tepch.hpp"
 
 namespace TE {
+struct DrawParameters {
+  glm::mat4 viewProjection;
+  uint32_t world;
+};
+
 class Scene {
  public:
   Scene();

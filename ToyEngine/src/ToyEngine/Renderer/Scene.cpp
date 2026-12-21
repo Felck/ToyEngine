@@ -8,11 +8,6 @@
 
 namespace TE {
 
-struct DrawParameters {
-  glm::mat4 viewProjection;
-  uint32_t world;
-};
-
 Scene::Scene() : ubo{Buffer::createUniformBuffer(sizeof(glm::mat4))} {
   auto& ctx = TE::GraphicsContext::get();
 
