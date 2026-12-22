@@ -4,7 +4,6 @@
 
 #include "ToyEngine/Renderer/Buffer.hpp"
 #include "ToyEngine/Renderer/GraphicsContext.hpp"
-#include "glm/ext/matrix_transform.hpp"
 
 namespace TE {
 
@@ -17,21 +16,21 @@ constexpr vk::DeviceSize UBO_BUFFER_SIZE =
 Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
   auto& ctx = TE::GraphicsContext::get();
 
-  glm::mat4 world = glm::translate(glm::mat4(1.0f), glm::vec3(0.1f, 0.2f, 0.0f));
-  ubo.write(&world, UBO_SLOT_SIZE, 0);
-
-  vk::DescriptorBufferInfo buffer_info{
-      .buffer = ubo.getBuffer(),
-      .offset = 0,
-      .range = UBO_BUFFER_SIZE,
-  };
+  std::vector<vk::DescriptorBufferInfo> slot_infos(GraphicsContext::UNIFORM_BUFFER_COUNT);
+  for (uint32_t slot = 0; slot < GraphicsContext::UNIFORM_BUFFER_COUNT; slot++) {
+    slot_infos[slot] = vk::DescriptorBufferInfo{
+        .buffer = ubo.getBuffer(),
+        .offset = static_cast<vk::DeviceSize>(slot) * UBO_SLOT_SIZE,
+        .range = UBO_SLOT_SIZE,
+    };
+  }
   vk::WriteDescriptorSet write_set{
       .dstSet = ctx.getDescriptorSet(),
       .dstBinding = 0,
       .dstArrayElement = 0,
-      .descriptorCount = 1,
+      .descriptorCount = static_cast<uint32_t>(slot_infos.size()),
       .descriptorType = vk::DescriptorType::eUniformBuffer,
-      .pBufferInfo = &buffer_info,
+      .pBufferInfo = slot_infos.data(),
   };
   ctx.getDevice().updateDescriptorSets(write_set, nullptr);
 }

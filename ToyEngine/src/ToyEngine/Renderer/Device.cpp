@@ -209,6 +209,7 @@ void Device::createLogicalDevice() {
   assert(descriptor_indexing_features.descriptorBindingUniformBufferUpdateAfterBind);
   assert(descriptor_indexing_features.shaderStorageBufferArrayNonUniformIndexing);
   assert(descriptor_indexing_features.descriptorBindingStorageBufferUpdateAfterBind);
+  assert(descriptor_indexing_features.runtimeDescriptorArray);
 
   vk::DeviceCreateInfo device_info{
       .pNext = &device_features_2,

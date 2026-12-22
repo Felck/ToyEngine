@@ -15,14 +15,16 @@ class MainLayer : public TE::Layer {
   MainLayer() : Layer("Main") {
     textures.emplace_back("assets/textures/Mona_Lisa.png", 0);
 
-    mona = scene.add(
-        std::vector<TE::VertexArray::VertexType>{
-            {{0.5, -0.5, 0.0}, {1.0, 0.0}},
-            {{0.5, 0.5, 0.0}, {1.0, 0.5}},
-            {{-0.5, 0.5, 0.0}, {0.0, 0.5}},
-            {{-0.5, -0.5, 0.0}, {0.0, 0.0}},
-        },
-        std::vector<uint16_t>{0, 1, 2, 2, 3, 0});
+    const std::vector<TE::VertexArray::VertexType> quad{
+        {{0.5, -0.5, 0.0}, {1.0, 0.0}},
+        {{0.5, 0.5, 0.0}, {1.0, 0.5}},
+        {{-0.5, 0.5, 0.0}, {0.0, 0.5}},
+        {{-0.5, -0.5, 0.0}, {0.0, 0.0}},
+    };
+    const std::vector<uint16_t> quad_indices{0, 1, 2, 2, 3, 0};
+
+    mona = scene.add(quad, quad_indices);
+    mona2 = scene.add(quad, quad_indices);
   }
 
   void onUpdate(TE::Timestep dt) {
@@ -39,16 +41,24 @@ class MainLayer : public TE::Layer {
       scene.camera.move(0.0f, -2.0 * dt, 0.0f);
     }
 
-    world = glm::rotate(world, dt * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    scene.setWorldMatrix(mona, world);
+    spin += dt * glm::radians(90.0f);
+    scene.setWorldMatrix(mona, makeWorld(spin, {-0.5f, 0.0f, 0.0f}, 0.5f));
+    scene.setWorldMatrix(mona2, makeWorld(-spin, {0.5f, 0.0f, 0.0f}, 0.5f));
     scene.draw();
   }
 
  private:
+  static glm::mat4 makeWorld(float angle, glm::vec3 position, float scale) {
+    return glm::translate(glm::mat4(1.0f), position) *
+           glm::rotate(glm::mat4(1.0f), angle, glm::vec3(0.0f, 0.0f, 1.0f)) *
+           glm::scale(glm::mat4(1.0f), glm::vec3(scale));
+  }
+
   TE::Scene scene;
   std::vector<TE::Texture> textures;
-  glm::mat4 world = glm::mat4(1.0f);
+  float spin = 0.0f;
   TE::ObjectHandle mona;
+  TE::ObjectHandle mona2;
 };
 
 class Sandbox : public TE::Application {
