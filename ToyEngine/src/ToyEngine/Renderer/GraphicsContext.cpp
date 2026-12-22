@@ -120,7 +120,7 @@ void GraphicsContext::endFrame() {
   };
   (void)queue.presentKHR(present_info);
 
-  current_frame = (current_frame + 1) % max_frames_in_flight;
+  current_frame = (current_frame + 1) % MAX_FRAMES_IN_FLIGHT;
 }
 
 void GraphicsContext::beginPass() {
@@ -404,8 +404,7 @@ void GraphicsContext::createGraphicsPipeline() {
 void GraphicsContext::createFrameData() {
   auto device = this->device.getDevice();
 
-  max_frames_in_flight = 2;
-  frame_data.resize(max_frames_in_flight);
+  frame_data.resize(MAX_FRAMES_IN_FLIGHT);
 
   vk::CommandPoolCreateInfo pool_info{
       .queueFamilyIndex = this->device.getGraphicsQueueIndex(),

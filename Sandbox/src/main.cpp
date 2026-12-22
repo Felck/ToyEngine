@@ -15,7 +15,7 @@ class MainLayer : public TE::Layer {
   MainLayer() : Layer("Main") {
     textures.emplace_back("assets/textures/Mona_Lisa.png", 0);
 
-    scene.add(
+    mona = scene.add(
         std::vector<TE::VertexArray::VertexType>{
             {{0.5, -0.5, 0.0}, {1.0, 0.0}},
             {{0.5, 0.5, 0.0}, {1.0, 0.5}},
@@ -40,7 +40,7 @@ class MainLayer : public TE::Layer {
     }
 
     world = glm::rotate(world, dt * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-    scene.ubo.write(&world, sizeof(glm::mat4), 0);
+    scene.setWorldMatrix(mona, world);
     scene.draw();
   }
 
@@ -48,6 +48,7 @@ class MainLayer : public TE::Layer {
   TE::Scene scene;
   std::vector<TE::Texture> textures;
   glm::mat4 world = glm::mat4(1.0f);
+  TE::ObjectHandle mona;
 };
 
 class Sandbox : public TE::Application {

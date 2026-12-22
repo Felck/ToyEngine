@@ -8,16 +8,22 @@
 
 namespace TE {
 
-Scene::Scene() : ubo{Buffer::createUniformBuffer(sizeof(glm::mat4))} {
+namespace {
+constexpr vk::DeviceSize UBO_SLOT_SIZE = sizeof(glm::mat4);
+constexpr vk::DeviceSize UBO_BUFFER_SIZE =
+    GraphicsContext::MAX_FRAMES_IN_FLIGHT * GraphicsContext::UBO_SLOTS_PER_FRAME * UBO_SLOT_SIZE;
+}  // namespace
+
+Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
   auto& ctx = TE::GraphicsContext::get();
 
   glm::mat4 world = glm::translate(glm::mat4(1.0f), glm::vec3(0.1f, 0.2f, 0.0f));
-  ubo.write(&world, sizeof(glm::mat4), 0);
+  ubo.write(&world, UBO_SLOT_SIZE, 0);
 
   vk::DescriptorBufferInfo buffer_info{
       .buffer = ubo.getBuffer(),
       .offset = 0,
-      .range = sizeof(glm::mat4),
+      .range = UBO_BUFFER_SIZE,
   };
   vk::WriteDescriptorSet write_set{
       .dstSet = ctx.getDescriptorSet(),
@@ -37,17 +43,21 @@ void Scene::draw() {
   cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, ctx.getPipelineLayout(), 0,
                          ctx.getDescriptorSet(), nullptr);
 
-  DrawParameters draw_parameters{
-      .viewProjection = camera.getViewProjection(),
-      .world = 0,
-  };
-  cmd.pushConstants(ctx.getPipelineLayout(), vk::ShaderStageFlagBits::eVertex, 0,
-                    sizeof(DrawParameters), &draw_parameters);
-
-  for (auto& vertex_array : vertex_arrays) {
-    vertex_array.bind(cmd);
-    vertex_array.draw(cmd);
+  for (ObjectHandle object = 0; object < vertex_arrays.size(); object++) {
+    DrawParameters draw_parameters{
+        .viewProjection = camera.getViewProjection(),
+        .world = ctx.uboFrameBase() + object,
+    };
+    cmd.pushConstants(ctx.getPipelineLayout(), vk::ShaderStageFlagBits::eVertex, 0,
+                      sizeof(DrawParameters), &draw_parameters);
+    vertex_arrays[object].bind(cmd);
+    vertex_arrays[object].draw(cmd);
   }
   ctx.endPass();
+}
+
+void Scene::setWorldMatrix(ObjectHandle object, const glm::mat4& matrix) {
+  auto& ctx = TE::GraphicsContext::get();
+  ubo.write(&matrix, UBO_SLOT_SIZE, (ctx.uboFrameBase() + object) * UBO_SLOT_SIZE);
 }
 }  // namespace TE

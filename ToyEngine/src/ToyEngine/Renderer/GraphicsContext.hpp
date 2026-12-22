@@ -13,6 +13,12 @@
 namespace TE {
 class GraphicsContext {
  public:
+  static constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 2;
+  static constexpr uint32_t UNIFORM_BUFFER_COUNT = 1000;
+  static constexpr uint32_t UBO_SLOTS_PER_FRAME = UNIFORM_BUFFER_COUNT / MAX_FRAMES_IN_FLIGHT;
+  static constexpr uint32_t STORAGE_BUFFER_COUNT = 1000;
+  static constexpr uint32_t TEXTURE_COUNT = 1000;
+
   GraphicsContext(GLFWwindow* window);
   ~GraphicsContext();
 
@@ -32,6 +38,7 @@ class GraphicsContext {
   inline vk::CommandBuffer getCommandBuffer() const {
     return frame_data[current_frame].command_buffer;
   }
+  inline uint32_t uboFrameBase() const { return current_frame * UBO_SLOTS_PER_FRAME; }
 
   void beginFrame();
   void endFrame();
@@ -76,12 +83,8 @@ class GraphicsContext {
   vk::Pipeline graphics_pipeline;
 
   std::vector<FrameData> frame_data;
-  uint32_t max_frames_in_flight;
   uint32_t current_frame = 0;
 
   static GraphicsContext* instance;
-  static constexpr uint32_t UNIFORM_BUFFER_COUNT = 1000;
-  static constexpr uint32_t STORAGE_BUFFER_COUNT = 1000;
-  static constexpr uint32_t TEXTURE_COUNT = 1000;
 };
 }  // namespace TE
