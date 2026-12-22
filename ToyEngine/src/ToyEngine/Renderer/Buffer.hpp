@@ -8,6 +8,10 @@ namespace TE {
 class Buffer {
  public:
   Buffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaAllocationCreateFlags flags);
+  Buffer(const Buffer&) = delete;
+  Buffer& operator=(const Buffer&) = delete;
+  Buffer(Buffer&& other) noexcept;
+  Buffer& operator=(Buffer&& other) noexcept;
   ~Buffer();
 
   void write(const void* data, VkDeviceSize size, VkDeviceSize offset) const;
@@ -49,8 +53,10 @@ class Buffer {
   }
 
  private:
-  VkBuffer buffer;
-  VmaAllocation allocation;
-  vk::DeviceSize size;
+  void destroy();
+
+  VkBuffer buffer = VK_NULL_HANDLE;
+  VmaAllocation allocation = VK_NULL_HANDLE;
+  vk::DeviceSize size = 0;
 };
 }  // namespace TE

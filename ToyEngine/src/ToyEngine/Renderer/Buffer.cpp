@@ -1,5 +1,7 @@
 #include "Buffer.hpp"
 
+#include <utility>
+
 #include <vulkan/vulkan.hpp>
 
 #include "Allocator.hpp"
@@ -26,7 +28,31 @@ Buffer::Buffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaAllocationCre
   }
 }
 
-Buffer::~Buffer() { vmaDestroyBuffer(GraphicsContext::get().getAllocator(), buffer, allocation); }
+Buffer::Buffer(Buffer&& other) noexcept
+    : buffer(std::exchange(other.buffer, VK_NULL_HANDLE)),
+      allocation(std::exchange(other.allocation, VK_NULL_HANDLE)),
+      size(std::exchange(other.size, 0)) {}
+
+Buffer& Buffer::operator=(Buffer&& other) noexcept {
+  if (this != &other) {
+    destroy();
+    buffer = std::exchange(other.buffer, VK_NULL_HANDLE);
+    allocation = std::exchange(other.allocation, VK_NULL_HANDLE);
+    size = std::exchange(other.size, 0);
+  }
+  return *this;
+}
+
+Buffer::~Buffer() { destroy(); }
+
+void Buffer::destroy() {
+  if (buffer != VK_NULL_HANDLE) {
+    vmaDestroyBuffer(GraphicsContext::get().getAllocator(), buffer, allocation);
+    buffer = VK_NULL_HANDLE;
+    allocation = VK_NULL_HANDLE;
+    size = 0;
+  }
+}
 
 void Buffer::write(const void* data, VkDeviceSize size, VkDeviceSize offset) const {
   auto err = vmaCopyMemoryToAllocation(GraphicsContext::get().getAllocator(), data, allocation,
