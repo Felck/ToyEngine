@@ -1,11 +1,10 @@
-#pragma once
+export module TE:LayerStack;
 
-#include <cstddef>
+import std;
 
-#include "Layer.hpp"
-#include "tepch.hpp"
+import :Layer;
 
-namespace TE {
+export namespace TE {
 
 class LayerStack {
  public:
@@ -24,16 +23,12 @@ class LayerStack {
 
   std::vector<Layer*>::const_iterator begin() const { return layers.begin(); }
   std::vector<Layer*>::const_iterator end() const { return layers.end(); }
-  std::vector<Layer*>::const_reverse_iterator rbegin() const {
-    return layers.rbegin();
-  }
-  std::vector<Layer*>::const_reverse_iterator rend() const {
-    return layers.rend();
-  }
+  std::vector<Layer*>::const_reverse_iterator rbegin() const { return layers.rbegin(); }
+  std::vector<Layer*>::const_reverse_iterator rend() const { return layers.rend(); }
 
  private:
   std::vector<Layer*> layers;
-  size_t layerInsert;
+  std::size_t layerInsert;
 };
 
 }  // namespace TE

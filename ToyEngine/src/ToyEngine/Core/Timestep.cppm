@@ -1,6 +1,8 @@
-#pragma once
+export module TE:Timestep;
 
-namespace TE {
+import std;
+
+export namespace TE {
 
 class Timestep {
  public:

@@ -1,18 +1,21 @@
-#pragma once
+export module TE:Window;
 
-#include <GLFW/glfw3.h>
+import std;
 
-#include "ToyEngine/Events/Event.hpp"
-#include "ToyEngine/Renderer/GraphicsContext.hpp"
+import GLFW;
 
-namespace TE {
+import :Events;
+import :GraphicsContext;
+
+export namespace TE {
 
 struct WindowProps {
   std::string Title;
-  uint32_t Width;
-  uint32_t Height;
+  std::uint32_t Width;
+  std::uint32_t Height;
 
-  WindowProps(const std::string& title = "ToyEngine", uint32_t width = 1280, uint32_t height = 720)
+  WindowProps(const std::string& title = "ToyEngine", std::uint32_t width = 1280,
+              std::uint32_t height = 720)
       : Title(title), Width(width), Height(height) {}
 };
 
@@ -25,8 +28,8 @@ class Window {
 
   void onUpdate();
 
-  inline uint32_t getWidth() const { return data.width; }
-  inline uint32_t getHeight() const { return data.height; }
+  inline std::uint32_t getWidth() const { return data.width; }
+  inline std::uint32_t getHeight() const { return data.height; }
 
   inline void setEventCallback(const EventCallbackFn& callback) { data.event_callback = callback; }
 
@@ -40,7 +43,7 @@ class Window {
 
   struct WindowData {
     std::string title;
-    uint32_t width, height;
+    std::uint32_t width, height;
 
     EventCallbackFn event_callback;
   };

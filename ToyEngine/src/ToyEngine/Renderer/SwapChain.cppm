@@ -1,12 +1,14 @@
-#pragma once
+export module TE:SwapChain;
 
-#include <GLFW/glfw3.h>
+import std;
 
-#include <vulkan/vulkan.hpp>
+import GLFW;
+import Vulkan;
 
-#include "ToyEngine/Renderer/Device.hpp"
+import :Device;
 
-namespace TE {
+export namespace TE {
+
 class SwapChain {
  public:
   SwapChain(GLFWwindow* window, const Device& device);
@@ -20,8 +22,8 @@ class SwapChain {
   inline vk::SwapchainKHR get() const { return swapchain; }
   inline vk::Format getFormat() const { return format; }
   inline vk::Extent2D getExtent() const { return extent; }
-  inline uint32_t getImageCount() const { return image_views.size(); }
-  inline uint32_t getImage() const { return current_image; }
+  inline std::uint32_t getImageCount() const { return image_views.size(); }
+  inline std::uint32_t getImage() const { return current_image; }
   inline vk::Semaphore getSubmitSemaphore() const { return submit_semaphores[current_image]; }
   inline vk::Framebuffer getFramebuffer() const { return framebuffers[current_image]; }
 
@@ -39,7 +41,7 @@ class SwapChain {
   std::vector<vk::ImageView> image_views;
   std::vector<vk::Framebuffer> framebuffers;
   std::vector<vk::Semaphore> submit_semaphores;
-  uint32_t current_image;
+  std::uint32_t current_image;
 };
 
 }  // namespace TE

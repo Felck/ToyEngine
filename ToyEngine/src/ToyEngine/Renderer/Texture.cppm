@@ -1,16 +1,15 @@
-#pragma once
+export module TE:Texture;
 
-#include <sys/types.h>
+import std;
 
-#include <cstdint>
-#include <vulkan/vulkan.hpp>
+import Vulkan;
+import VMA;
 
-#include "ToyEngine/Renderer/Allocator.hpp"
+export namespace TE {
 
-namespace TE {
 class Texture {
  public:
-  Texture(const std::string& path, uint32_t index);
+  Texture(const std::string& path, std::uint32_t index);
   ~Texture();
 
  private:
@@ -22,4 +21,5 @@ class Texture {
   void transitionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLayout,
                              vk::ImageLayout newLayout);
 };
+
 }  // namespace TE

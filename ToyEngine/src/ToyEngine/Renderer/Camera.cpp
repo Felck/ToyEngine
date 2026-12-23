@@ -1,7 +1,4 @@
-// ToyEngine/src/ToyEngine/Renderer/Camera.cpp
-#include "Camera.hpp"
-
-#include <glm/gtc/matrix_transform.hpp>
+module TE;
 
 namespace TE {
 

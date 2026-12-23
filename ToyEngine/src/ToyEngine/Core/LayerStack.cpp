@@ -1,4 +1,8 @@
-#include "LayerStack.hpp"
+module;
+
+module TE;
+
+import std;
 
 namespace TE {
 
@@ -39,4 +43,5 @@ void LayerStack::popOverlay(Layer* layer) {
     layers.erase(it);
   }
 }
+
 }  // namespace TE

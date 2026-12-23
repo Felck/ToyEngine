@@ -1,7 +1,10 @@
-#include "ToyEngine/Core/Input.hpp"
+module;
 
-#include "GLFW/glfw3.h"
-#include "tepch.hpp"
+#include <cassert>
+
+module TE;
+
+import std;
 
 namespace TE {
 
@@ -37,4 +40,5 @@ float Input::getMouseY() {
   auto [_, y] = getMousePosition();
   return y;
 }
+
 }  // namespace TE

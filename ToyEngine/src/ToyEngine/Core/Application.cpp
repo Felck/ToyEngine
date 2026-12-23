@@ -1,9 +1,8 @@
-#include "Application.hpp"
+module;
 
-#include "ToyEngine/Core/Input.hpp"
-#include "ToyEngine/Core/Timestep.hpp"
-#include "ToyEngine/Core/Window.hpp"
-#include "ToyEngine/Renderer/GraphicsContext.hpp"
+module TE;
+
+import std;
 
 namespace TE {
 
@@ -12,7 +11,7 @@ Application* Application::instance = nullptr;
 Application::Application() {
   instance = this;
   window = Window::create();
-  window->setEventCallback(BIND_EVENT_FN(onEvent));
+  window->setEventCallback([this](Event& e) { onEvent(e); });
   Input::init(window->getNativeWindow());
 }
 
@@ -35,7 +34,7 @@ void Application::run() {
 }
 
 void Application::onEvent(Event& e) {
-  e.dispatch<WindowCloseEvent>(BIND_EVENT_FN(onWindowClose));
+  e.dispatch<WindowCloseEvent>([this](WindowCloseEvent& e) { return onWindowClose(e); });
 
   for (auto it = layerStack.rbegin(); it != layerStack.rend(); ++it) {
     if (e.handled) {

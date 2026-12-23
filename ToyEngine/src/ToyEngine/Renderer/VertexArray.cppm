@@ -1,12 +1,13 @@
-#pragma once
+export module TE:VertexArray;
 
-#include <glm/glm.hpp>
-#include <vulkan/vulkan.hpp>
+import std;
 
-#include "Buffer.hpp"
-#include "tepch.hpp"
+import glm;
+import Vulkan;
 
-namespace TE {
+import :Buffer;
+
+export namespace TE {
 
 class VertexArray {
  public:
@@ -14,7 +15,7 @@ class VertexArray {
     glm::vec3 pos;
     glm::vec2 uv;
   };
-  typedef uint16_t IndexType;
+  typedef std::uint16_t IndexType;
 
   VertexArray(const std::span<const VertexType> vertices, const std::span<const IndexType> indices);
 
@@ -24,6 +25,7 @@ class VertexArray {
  private:
   Buffer vertex_buffer;
   Buffer index_buffer;
-  uint32_t index_count;
+  std::uint32_t index_count;
 };
+
 }  // namespace TE

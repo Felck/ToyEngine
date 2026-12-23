@@ -1,23 +1,24 @@
-#pragma once
+export module TE:GraphicsContext;
 
-#include <GLFW/glfw3.h>
+import std;
 
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_handles.hpp>
+import GLFW;
+import Vulkan;
+import VMA;
 
-#include "ToyEngine/Renderer/Allocator.hpp"
-#include "ToyEngine/Renderer/Device.hpp"
-#include "ToyEngine/Renderer/SwapChain.hpp"
+import :Device;
+import :Allocator;
+import :SwapChain;
 
-namespace TE {
+export namespace TE {
+
 class GraphicsContext {
  public:
-  static constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 2;
-  static constexpr uint32_t UNIFORM_BUFFER_COUNT = 1000;
-  static constexpr uint32_t UBO_SLOTS_PER_FRAME = UNIFORM_BUFFER_COUNT / MAX_FRAMES_IN_FLIGHT;
-  static constexpr uint32_t STORAGE_BUFFER_COUNT = 1000;
-  static constexpr uint32_t TEXTURE_COUNT = 1000;
+  static constexpr std::uint32_t MAX_FRAMES_IN_FLIGHT = 2;
+  static constexpr std::uint32_t UNIFORM_BUFFER_COUNT = 1000;
+  static constexpr std::uint32_t UBO_SLOTS_PER_FRAME = UNIFORM_BUFFER_COUNT / MAX_FRAMES_IN_FLIGHT;
+  static constexpr std::uint32_t STORAGE_BUFFER_COUNT = 1000;
+  static constexpr std::uint32_t TEXTURE_COUNT = 1000;
 
   GraphicsContext(GLFWwindow* window);
   ~GraphicsContext();
@@ -31,14 +32,14 @@ class GraphicsContext {
   inline vk::PhysicalDevice getGPU() const { return device.getGPU(); }
   inline vk::CommandPool getCommandPool() const { return transient_command_pool; }
   inline vk::Queue getQueue() const { return device.getQueue(); }
-  inline uint32_t getGraphicsQueueIndex() const { return device.getGraphicsQueueIndex(); }
+  inline std::uint32_t getGraphicsQueueIndex() const { return device.getGraphicsQueueIndex(); }
   inline vk::DescriptorSet getDescriptorSet() const { return descriptor_set; }
   inline vk::PipelineLayout getPipelineLayout() const { return pipeline_layout; }
   inline const SwapChain& getSwapChain() const { return swapchain; }
   inline vk::CommandBuffer getCommandBuffer() const {
     return frame_data[current_frame].command_buffer;
   }
-  inline uint32_t uboFrameBase() const { return current_frame * UBO_SLOTS_PER_FRAME; }
+  inline std::uint32_t uboFrameBase() const { return current_frame * UBO_SLOTS_PER_FRAME; }
 
   void beginFrame();
   void endFrame();
@@ -83,8 +84,9 @@ class GraphicsContext {
   vk::Pipeline graphics_pipeline;
 
   std::vector<FrameData> frame_data;
-  uint32_t current_frame = 0;
+  std::uint32_t current_frame = 0;
 
   static GraphicsContext* instance;
 };
+
 }  // namespace TE

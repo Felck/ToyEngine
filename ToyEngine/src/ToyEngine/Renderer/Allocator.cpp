@@ -1,9 +1,11 @@
-#include "ToyEngine/Renderer/Allocator.hpp"
+module TE;
+
+import std;
 
 namespace TE {
 Allocator::Allocator(Device& device) {
   VmaAllocatorCreateInfo allocator_info = {};
-  allocator_info.vulkanApiVersion = VK_API_VERSION_1_3;
+  allocator_info.vulkanApiVersion = vk::ApiVersion13;
   allocator_info.physicalDevice = device.getGPU();
   allocator_info.device = device.getDevice();
   allocator_info.instance = device.getInstance();

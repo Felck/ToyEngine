@@ -1,8 +1,6 @@
-#include "Shader.hpp"
+module TE;
 
-#include <vulkan/vulkan.hpp>
-
-#include "tepch.hpp"
+import std;
 
 namespace TE {
 
@@ -13,7 +11,7 @@ Shader::Shader(const std::string& filename, ShaderType type) : type(type) {
     throw std::runtime_error("failed to open file: " + filename);
   }
 
-  size_t file_size = static_cast<size_t>(file.tellg());
+  std::size_t file_size = static_cast<std::size_t>(file.tellg());
   code.resize(file_size);
 
   file.seekg(0);
@@ -37,7 +35,7 @@ vk::PipelineShaderStageCreateInfo Shader::getStageCreateInfo(vk::Device device) 
 
   vk::ShaderModuleCreateInfo module_info{
       .codeSize = code.size(),
-      .pCode = reinterpret_cast<const uint32_t*>(code.data()),  // TODO: remove UB
+      .pCode = reinterpret_cast<const std::uint32_t*>(code.data()),  // TODO: remove UB
   };
 
   vk::ShaderModule module = device.createShaderModule(module_info);
@@ -50,4 +48,5 @@ vk::PipelineShaderStageCreateInfo Shader::getStageCreateInfo(vk::Device device) 
 
   return stage_info;
 }
+
 }  // namespace TE

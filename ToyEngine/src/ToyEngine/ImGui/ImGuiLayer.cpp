@@ -1,30 +1,17 @@
-#include "ToyEngine/ImGui/ImGuiLayer.hpp"
+module TE;
 
-#include <GLFW/glfw3.h>
-#include <backends/imgui_impl_glfw.h>
-#include <backends/imgui_impl_vulkan.h>
-#include <imgui.h>
-#include <imgui_internal.h>
-
-#include <vulkan/vulkan.hpp>
-
-#include "ToyEngine/Core/Application.hpp"
-#include "ToyEngine/Core/Layer.hpp"
-#include "ToyEngine/Core/Timestep.hpp"
-#include "ToyEngine/Events/Event.hpp"
-#include "ToyEngine/Renderer/GraphicsContext.hpp"
-#include "tepch.hpp"
+import std;
+import ImGui;
 
 namespace TE {
 
 ImGuiLayer::ImGuiLayer() : Layer("ImGuiLayer") {}
 
 void ImGuiLayer::onAttach() {
-  IMGUI_CHECKVERSION();
   ImGui::CreateContext();
   ImGuiIO& io = ImGui::GetIO();
-  io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-  io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+  io.ConfigFlags |= ImGui::NAV_ENABLE_KEYBOARD;
+  io.ConfigFlags |= ImGui::DOCKING_ENABLE;
 
   ImGui::StyleColorsDark();
 
@@ -47,8 +34,8 @@ void ImGuiLayer::onAttach() {
   };
   vk::DescriptorPoolCreateInfo pool_info = {
       .flags = vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet,
-      .maxSets = 1000 * IM_ARRAYSIZE(pool_sizes),
-      .poolSizeCount = (uint32_t)IM_ARRAYSIZE(pool_sizes),
+      .maxSets = 1000 * static_cast<std::uint32_t>(std::size(pool_sizes)),
+      .poolSizeCount = static_cast<std::uint32_t>(std::size(pool_sizes)),
       .pPoolSizes = pool_sizes,
   };
   descriptor_pool = ctx.getDevice().createDescriptorPool(pool_info);
@@ -65,7 +52,7 @@ void ImGuiLayer::onAttach() {
   init_info.RenderPass = render_pass;
   init_info.MinImageCount = ctx.getSwapChain().getImageCount();
   init_info.ImageCount = ctx.getSwapChain().getImageCount();
-  init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+  init_info.MSAASamples = static_cast<decltype(init_info.MSAASamples)>(vk::SampleCountFlagBits::e1);
   ImGui_ImplVulkan_Init(&init_info);
 }
 
@@ -158,4 +145,5 @@ void ImGuiLayer::createRenderPass(const GraphicsContext& ctx) {
 
   render_pass = ctx.getDevice().createRenderPass(render_pass_info);
 }
+
 }  // namespace TE

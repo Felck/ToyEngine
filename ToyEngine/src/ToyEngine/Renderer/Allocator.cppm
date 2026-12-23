@@ -1,10 +1,13 @@
-#pragma once
+export module TE:Allocator;
 
-#include <vk_mem_alloc.h>
+import std;
 
-#include "ToyEngine/Renderer/Device.hpp"
+import VMA;
 
-namespace TE {
+import :Device;
+
+export namespace TE {
+
 class Allocator {
  public:
   Allocator(Device& device);
@@ -15,4 +18,5 @@ class Allocator {
  private:
   VmaAllocator allocator;
 };
+
 }  // namespace TE

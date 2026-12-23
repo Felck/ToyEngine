@@ -1,15 +1,7 @@
-#include "Texture.hpp"
+module TE;
 
-#include <cstdint>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_handles.hpp>
-
-#include "Allocator.hpp"
-#include "Buffer.hpp"
-#include "GraphicsContext.hpp"
-#include "ToyEngine/Renderer/Helpers.hpp"
-#include "stb_image.h"
-#include "tepch.hpp"
+import std;
+import StbImage;
 
 namespace TE {
 void createTextureSampler(vk::Sampler& sampler) {
@@ -37,11 +29,11 @@ void createTextureSampler(vk::Sampler& sampler) {
   }
 }
 
-Texture::Texture(const std::string& path, uint32_t index) {
+Texture::Texture(const std::string& path, std::uint32_t index) {
   auto& ctx = GraphicsContext::get();
 
   int width, height, channels;
-  stbi_uc* img = stbi_load(path.c_str(), &width, &height, &channels, STBI_rgb_alpha);
+  stbi_uc* img = stbi_load(path.c_str(), &width, &height, &channels, STBI::RGB_ALPHA);
   if (!img) {
     throw std::runtime_error("Failed to load texture " + path);
   }
@@ -53,7 +45,7 @@ Texture::Texture(const std::string& path, uint32_t index) {
   vk::ImageCreateInfo image_info{
       .imageType = vk::ImageType::e2D,
       .format = vk::Format::eR8G8B8A8Srgb,
-      .extent = {static_cast<uint32_t>(width), static_cast<uint32_t>(height), 1},
+      .extent = {static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), 1},
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = vk::SampleCountFlagBits::e1,
@@ -64,11 +56,11 @@ Texture::Texture(const std::string& path, uint32_t index) {
   };
 
   VmaAllocationCreateInfo alloc_info{};
-  alloc_info.usage = VMA_MEMORY_USAGE_AUTO;
+  alloc_info.usage = VMA::MEMORY_USAGE_AUTO;
 
   auto err = vmaCreateImage(ctx.getAllocator(), (VkImageCreateInfo*)&image_info, &alloc_info,
                             &image, &allocation, nullptr);
-  if (err != VK_SUCCESS) {
+  if (err != VkResult::VK_SUCCESS) {
     throw std::runtime_error("Failed to create image");
   }
 
@@ -77,7 +69,7 @@ Texture::Texture(const std::string& path, uint32_t index) {
 
     vk::BufferImageCopy region{
         .imageSubresource = {vk::ImageAspectFlagBits::eColor, 0, 0, 1},
-        .imageExtent = {static_cast<uint32_t>(width), static_cast<uint32_t>(height), 1},
+        .imageExtent = {static_cast<std::uint32_t>(width), static_cast<std::uint32_t>(height), 1},
     };
     cmd.copyBufferToImage(buffer.getBuffer(), image, vk::ImageLayout::eTransferDstOptimal, 1,
                           &region);
@@ -120,8 +112,8 @@ void Texture::transitionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLa
   vk::ImageMemoryBarrier barrier{
       .oldLayout = oldLayout,
       .newLayout = newLayout,
-      .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-      .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+      .srcQueueFamilyIndex = vk::QueueFamilyIgnored,
+      .dstQueueFamilyIndex = vk::QueueFamilyIgnored,
       .image = image,
       .subresourceRange = {vk::ImageAspectFlagBits::eColor, 0, 1, 0, 1},
   };
@@ -144,4 +136,5 @@ void Texture::transitionImageLayout(vk::CommandBuffer cmd, vk::ImageLayout oldLa
 
   cmd.pipelineBarrier(src_stage, dst_stage, {}, 0, nullptr, 0, nullptr, 1, &barrier);
 }
+
 }  // namespace TE

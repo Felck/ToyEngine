@@ -1,12 +1,6 @@
-#include "SwapChain.hpp"
+module TE;
 
-#include <GLFW/glfw3.h>
-
-#include <vulkan/vulkan.hpp>
-
-#include "ToyEngine/Renderer/Device.hpp"
-#include "ToyEngine/Renderer/Helpers.hpp"
-#include "tepch.hpp"
+import std;
 
 namespace TE {
 
@@ -25,20 +19,21 @@ void SwapChain::init() {
 
   // extent
   vk::Extent2D extent;
-  if (capabilities.currentExtent.width != std::numeric_limits<uint32_t>::max()) {
+  if (capabilities.currentExtent.width != std::numeric_limits<std::uint32_t>::max()) {
     extent = capabilities.currentExtent;
   } else {
     int width, height;
     glfwGetFramebufferSize(window, &width, &height);
 
-    extent.width = std::clamp(static_cast<uint32_t>(width), capabilities.minImageExtent.width,
+    extent.width = std::clamp(static_cast<std::uint32_t>(width), capabilities.minImageExtent.width,
                               capabilities.maxImageExtent.width);
-    extent.height = std::clamp(static_cast<uint32_t>(height), capabilities.minImageExtent.height,
-                               capabilities.maxImageExtent.height);
+    extent.height =
+        std::clamp(static_cast<std::uint32_t>(height), capabilities.minImageExtent.height,
+                   capabilities.maxImageExtent.height);
   }
 
   // images
-  uint32_t image_count = capabilities.minImageCount + 1;
+  std::uint32_t image_count = capabilities.minImageCount + 1;
   if ((capabilities.maxImageCount > 0) && (image_count > capabilities.maxImageCount)) {
     image_count = capabilities.maxImageCount;
   }
@@ -98,7 +93,7 @@ void SwapChain::createFramebuffers(vk::RenderPass render_pass) {
   this->render_pass = render_pass;
   this->framebuffers.resize(this->image_views.size());
 
-  for (size_t i = 0; i < this->image_views.size(); i++) {
+  for (std::size_t i = 0; i < this->image_views.size(); i++) {
     vk::ImageView attachments[] = {this->image_views[i]};
 
     vk::FramebufferCreateInfo framebuffer_info{
@@ -123,8 +118,8 @@ void SwapChain::destroyFramebuffers() {
 
 void SwapChain::acquireNextImage(vk::Semaphore acquire_semaphore) {
   vk::Result res;
-  std::tie(res, current_image) =
-      device.getDevice().acquireNextImageKHR(swapchain, UINT64_MAX, acquire_semaphore);
+  std::tie(res, current_image) = device.getDevice().acquireNextImageKHR(
+      swapchain, std::numeric_limits<std::uint64_t>::max(), acquire_semaphore);
   if (res == vk::Result::eErrorOutOfDateKHR) {
     resize();
     acquireNextImage(acquire_semaphore);

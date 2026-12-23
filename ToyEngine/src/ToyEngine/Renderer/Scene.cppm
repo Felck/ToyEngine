@@ -1,17 +1,21 @@
-#pragma once
+export module TE:Scene;
 
-#include "ToyEngine/Renderer/Buffer.hpp"
-#include "ToyEngine/Renderer/Camera.hpp"
-#include "ToyEngine/Renderer/VertexArray.hpp"
-#include "tepch.hpp"
+import std;
 
-namespace TE {
+import glm;
+
+import :Camera;
+import :Buffer;
+import :VertexArray;
+
+export namespace TE {
+
 struct DrawParameters {
   glm::mat4 viewProjection;
-  uint32_t world;
+  std::uint32_t world;
 };
 
-typedef uint32_t ObjectHandle;
+using ObjectHandle = std::uint32_t;
 
 class Scene {
  public:
@@ -30,4 +34,5 @@ class Scene {
  private:
   std::vector<VertexArray> vertex_arrays;
 };
+
 }  // namespace TE

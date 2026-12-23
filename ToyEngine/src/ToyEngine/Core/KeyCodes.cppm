@@ -1,10 +1,11 @@
-#pragma once
+export module TE:KeyCodes;
 
-#include "tepch.hpp"
+import std;
 
-namespace TE {
-using KeyCode = uint16_t;
-using MouseCode = uint16_t;
+export namespace TE {
+
+using KeyCode = std::uint16_t;
+using MouseCode = std::uint16_t;
 
 namespace Key {
 enum : KeyCode {
@@ -140,7 +141,7 @@ enum : KeyCode {
   RightSuper = 347,
   Menu = 348
 };
-}
+}  // namespace Key
 
 namespace Mouse {
 enum : MouseCode {
@@ -158,5 +159,6 @@ enum : MouseCode {
   Right = Button1,
   Middle = Button2
 };
-}
+}  // namespace Mouse
+
 }  // namespace TE

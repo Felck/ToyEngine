@@ -1,10 +1,11 @@
-#pragma once
+export module TE:Layer;
 
-#include "ToyEngine/Core/Timestep.hpp"
-#include "ToyEngine/Events/Event.hpp"
-#include "tepch.hpp"
+import std;
 
-namespace TE {
+import :Timestep;
+import :Events;
+
+export namespace TE {
 
 class Layer {
  public:

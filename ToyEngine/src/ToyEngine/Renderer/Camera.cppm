@@ -1,10 +1,11 @@
-#pragma once
+export module TE:Camera;
 
-#include <glm/glm.hpp>
+import std;
 
-#include "glm/ext/matrix_transform.hpp"
+import glm;
 
-namespace TE {
+export namespace TE {
+
 class Camera {
  public:
   Camera(glm::vec3 position, glm::vec3 lookAt);

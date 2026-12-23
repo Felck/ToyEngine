@@ -1,8 +1,10 @@
-#include "Device.hpp"
+module;
 
-#include <GLFW/glfw3.h>
+#include <cassert>
 
-#include <vulkan/vulkan.hpp>
+module TE;
+
+import std;
 
 namespace {
 #ifdef ENABLE_VALIDATION_LAYERS
@@ -19,13 +21,12 @@ bool validateLayers() {
                      });
 }
 
-VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
-    [[maybe_unused]] vk::DebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
-    [[maybe_unused]] vk::DebugUtilsMessageTypeFlagsEXT messageType,
-    const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData, [[maybe_unused]] void* pUserData) {
+vk::Bool32 debugCallback(vk::DebugUtilsMessageSeverityFlagBitsEXT,
+                         vk::DebugUtilsMessageTypeFlagsEXT,
+                         const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData, void*) {
   std::cerr << "Validation layer: " << pCallbackData->pMessage << std::endl;
 
-  return VK_FALSE;
+  return vk::False;
 }
 #endif
 
@@ -40,14 +41,14 @@ bool validateExtensions(const std::vector<const char*>& required,
 
 std::vector<const char*> getRequiredInstanceExtensions() {
   // glfw extensions
-  uint32_t glfw_extension_count = 0;
+  std::uint32_t glfw_extension_count = 0;
   const char** glfw_extensions;
   glfw_extensions = glfwGetRequiredInstanceExtensions(&glfw_extension_count);
 
   std::vector<const char*> extensions(glfw_extensions, glfw_extensions + glfw_extension_count);
 
 #ifdef ENABLE_VALIDATION_LAYERS
-  extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+  extensions.push_back(vk::EXTDebugUtilsExtensionName);
 #endif
 
   return extensions;
@@ -57,7 +58,7 @@ std::vector<const char*> getRequiredInstanceExtensions() {
 namespace TE {
 Device::Device(GLFWwindow* window) {
   // initialize function pointers
-  VULKAN_HPP_DEFAULT_DISPATCHER.init();
+  vk::detail::defaultDispatchLoaderDynamic.init();
 
   createInstance();
   createSurface(window);
@@ -94,7 +95,7 @@ void Device::createInstance() {
       .applicationVersion = 1,
       .pEngineName = "ToyEngine",
       .engineVersion = 1,
-      .apiVersion = VK_API_VERSION_1_3,
+      .apiVersion = vk::ApiVersion13,
   };
 
   auto extensions = getRequiredInstanceExtensions();
@@ -105,12 +106,12 @@ void Device::createInstance() {
 
   vk::InstanceCreateInfo instance_create_info{
       .pApplicationInfo = &application_info,
-      .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
+      .enabledExtensionCount = static_cast<std::uint32_t>(extensions.size()),
       .ppEnabledExtensionNames = extensions.data(),
   };
 
 #ifdef ENABLE_VALIDATION_LAYERS
-  instance_create_info.enabledLayerCount = static_cast<uint32_t>(VALIDATION_LAYERS.size());
+  instance_create_info.enabledLayerCount = static_cast<std::uint32_t>(VALIDATION_LAYERS.size());
   instance_create_info.ppEnabledLayerNames = VALIDATION_LAYERS.data();
 
   vk::DebugUtilsMessengerCreateInfoEXT debug_utils_create_info{
@@ -129,7 +130,7 @@ void Device::createInstance() {
   instance = vk::createInstance(instance_create_info);
 
   // initialize function pointers for instance
-  VULKAN_HPP_DEFAULT_DISPATCHER.init(instance);
+  vk::detail::defaultDispatchLoaderDynamic.init(instance);
 
 #ifdef ENABLE_VALIDATION_LAYERS
   debug_messenger = instance.createDebugUtilsMessengerEXT(debug_utils_create_info);
@@ -138,7 +139,7 @@ void Device::createInstance() {
 
 void Device::createSurface(GLFWwindow* window) {
   VkSurfaceKHR s;
-  if (glfwCreateWindowSurface(instance, window, nullptr, &s) != VK_SUCCESS) {
+  if (glfwCreateWindowSurface(instance, window, nullptr, &s) != VkResult::VK_SUCCESS) {
     throw std::runtime_error("Failed to create window surface.");
   }
   surface = vk::SurfaceKHR(s);
@@ -148,7 +149,7 @@ void Device::pickPhysicalDevice() {
   std::vector<vk::PhysicalDevice> gpus = instance.enumeratePhysicalDevices();
 
   bool found_graphics_queue_index = false;
-  for (size_t i = 0; i < gpus.size() && !found_graphics_queue_index; i++) {
+  for (std::size_t i = 0; i < gpus.size() && !found_graphics_queue_index; i++) {
     physical_device = gpus[i];
 
     vk::PhysicalDeviceFeatures features{};
@@ -162,7 +163,7 @@ void Device::pickPhysicalDevice() {
       throw std::runtime_error("No queue family found.");
     }
 
-    for (uint32_t j = 0; j < static_cast<uint32_t>(queue_family_properties.size()); j++) {
+    for (std::uint32_t j = 0; j < static_cast<std::uint32_t>(queue_family_properties.size()); j++) {
       auto supports_present = physical_device.getSurfaceSupportKHR(j, surface);
 
       if ((queue_family_properties[j].queueFlags & vk::QueueFlagBits::eGraphics) &&
@@ -182,7 +183,7 @@ void Device::pickPhysicalDevice() {
 }
 
 void Device::createLogicalDevice() {
-  std::vector<const char*> extensions = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+  std::vector<const char*> extensions = {vk::KHRSwapchainExtensionName};
   auto device_extensions = physical_device.enumerateDeviceExtensionProperties();
   if (!validateExtensions(extensions, device_extensions)) {
     throw std::runtime_error("Required device extensions are missing.");
@@ -215,13 +216,13 @@ void Device::createLogicalDevice() {
       .pNext = &device_features_2,
       .queueCreateInfoCount = 1,
       .pQueueCreateInfos = &queue_info,
-      .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
+      .enabledExtensionCount = static_cast<std::uint32_t>(extensions.size()),
       .ppEnabledExtensionNames = extensions.data(),
   };
   logical_device = physical_device.createDevice(device_info);
 
   // initialize function pointers for device
-  VULKAN_HPP_DEFAULT_DISPATCHER.init(logical_device);
+  vk::detail::defaultDispatchLoaderDynamic.init(logical_device);
 
   queue = logical_device.getQueue(graphics_queue_index, 0);
 }

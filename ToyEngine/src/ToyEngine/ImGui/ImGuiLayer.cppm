@@ -1,13 +1,15 @@
-#pragma once
+export module TE:ImGuiLayer;
 
-#include <vulkan/vulkan.hpp>
+import std;
 
-#include "ToyEngine/Core/Layer.hpp"
-#include "ToyEngine/Core/Timestep.hpp"
-#include "ToyEngine/Events/Event.hpp"
-#include "ToyEngine/Renderer/GraphicsContext.hpp"
+import Vulkan;
 
-namespace TE {
+import :Layer;
+import :Timestep;
+import :Events;
+import :GraphicsContext;
+
+export namespace TE {
 
 class ImGuiLayer : public Layer {
  public:

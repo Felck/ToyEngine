@@ -1,15 +1,10 @@
-#include "Buffer.hpp"
+module TE;
 
-#include <utility>
-
-#include <vulkan/vulkan.hpp>
-
-#include "Allocator.hpp"
-#include "GraphicsContext.hpp"
+import std;
 
 namespace TE {
 Buffer::Buffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaAllocationCreateFlags flags)
-    : size{size} {
+    : buffer{nullptr}, allocation{nullptr}, size{size} {
   auto& ctx = GraphicsContext::get();
   vk::BufferCreateInfo buffer_info{
       .size = size,
@@ -18,26 +13,26 @@ Buffer::Buffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaAllocationCre
   };
 
   VmaAllocationCreateInfo alloc_info{};
-  alloc_info.usage = VMA_MEMORY_USAGE_AUTO;
+  alloc_info.usage = VMA::MEMORY_USAGE_AUTO;
   alloc_info.flags = flags;
 
   auto err = vmaCreateBuffer(ctx.getAllocator(), (VkBufferCreateInfo*)&buffer_info, &alloc_info,
                              &buffer, &allocation, nullptr);
-  if (err != VK_SUCCESS) {
+  if (err != VkResult::VK_SUCCESS) {
     throw std::runtime_error("Failed to create buffer");
   }
 }
 
 Buffer::Buffer(Buffer&& other) noexcept
-    : buffer(std::exchange(other.buffer, VK_NULL_HANDLE)),
-      allocation(std::exchange(other.allocation, VK_NULL_HANDLE)),
+    : buffer(std::exchange(other.buffer, nullptr)),
+      allocation(std::exchange(other.allocation, nullptr)),
       size(std::exchange(other.size, 0)) {}
 
 Buffer& Buffer::operator=(Buffer&& other) noexcept {
   if (this != &other) {
     destroy();
-    buffer = std::exchange(other.buffer, VK_NULL_HANDLE);
-    allocation = std::exchange(other.allocation, VK_NULL_HANDLE);
+    buffer = std::exchange(other.buffer, nullptr);
+    allocation = std::exchange(other.allocation, nullptr);
     size = std::exchange(other.size, 0);
   }
   return *this;
@@ -46,10 +41,10 @@ Buffer& Buffer::operator=(Buffer&& other) noexcept {
 Buffer::~Buffer() { destroy(); }
 
 void Buffer::destroy() {
-  if (buffer != VK_NULL_HANDLE) {
+  if (buffer != nullptr) {
     vmaDestroyBuffer(GraphicsContext::get().getAllocator(), buffer, allocation);
-    buffer = VK_NULL_HANDLE;
-    allocation = VK_NULL_HANDLE;
+    buffer = nullptr;
+    allocation = nullptr;
     size = 0;
   }
 }
@@ -57,7 +52,7 @@ void Buffer::destroy() {
 void Buffer::write(const void* data, VkDeviceSize size, VkDeviceSize offset) const {
   auto err = vmaCopyMemoryToAllocation(GraphicsContext::get().getAllocator(), data, allocation,
                                        offset, size);
-  if (err != VK_SUCCESS) {
+  if (err != VkResult::VK_SUCCESS) {
     throw std::runtime_error("Failed to write to buffer");
   }
 }

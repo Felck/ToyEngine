@@ -1,10 +1,10 @@
-#pragma once
+export module TE:Shader;
 
-#include <vulkan/vulkan.hpp>
+import std;
 
-#include "tepch.hpp"
+import Vulkan;
 
-namespace TE {
+export namespace TE {
 
 enum class ShaderType {
   VERTEX,

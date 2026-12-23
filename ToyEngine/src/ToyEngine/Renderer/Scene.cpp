@@ -1,9 +1,6 @@
-#include "Scene.hpp"
+module TE;
 
-#include <sys/types.h>
-
-#include "ToyEngine/Renderer/Buffer.hpp"
-#include "ToyEngine/Renderer/GraphicsContext.hpp"
+import std;
 
 namespace TE {
 
@@ -17,7 +14,7 @@ Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
   auto& ctx = TE::GraphicsContext::get();
 
   std::vector<vk::DescriptorBufferInfo> slot_infos(GraphicsContext::UNIFORM_BUFFER_COUNT);
-  for (uint32_t slot = 0; slot < GraphicsContext::UNIFORM_BUFFER_COUNT; slot++) {
+  for (std::uint32_t slot = 0; slot < GraphicsContext::UNIFORM_BUFFER_COUNT; slot++) {
     slot_infos[slot] = vk::DescriptorBufferInfo{
         .buffer = ubo.getBuffer(),
         .offset = static_cast<vk::DeviceSize>(slot) * UBO_SLOT_SIZE,
@@ -28,7 +25,7 @@ Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
       .dstSet = ctx.getDescriptorSet(),
       .dstBinding = 0,
       .dstArrayElement = 0,
-      .descriptorCount = static_cast<uint32_t>(slot_infos.size()),
+      .descriptorCount = static_cast<std::uint32_t>(slot_infos.size()),
       .descriptorType = vk::DescriptorType::eUniformBuffer,
       .pBufferInfo = slot_infos.data(),
   };
@@ -59,4 +56,5 @@ void Scene::setWorldMatrix(ObjectHandle object, const glm::mat4& matrix) {
   auto& ctx = TE::GraphicsContext::get();
   ubo.write(&matrix, UBO_SLOT_SIZE, (ctx.uboFrameBase() + object) * UBO_SLOT_SIZE);
 }
+
 }  // namespace TE

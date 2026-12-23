@@ -1,14 +1,14 @@
-#pragma once
+export module TE:Application;
 
-#include "Layer.hpp"
-#include "LayerStack.hpp"
-#include "ToyEngine/Core/Timestep.hpp"
-#include "ToyEngine/Events/Event.hpp"
-#include "ToyEngine/Events/WindowEvent.hpp"
-#include "Window.hpp"
-#include "tepch.hpp"
+import std;
 
-namespace TE {
+import :Window;
+import :LayerStack;
+import :Layer;
+import :Events;
+import :Timestep;
+
+export namespace TE {
 
 class Application {
  public:
@@ -34,6 +34,4 @@ class Application {
   static Application* instance;
 };
 
-// To be defined in client
-std::unique_ptr<Application> createApplication();
 }  // namespace TE

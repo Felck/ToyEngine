@@ -1,8 +1,6 @@
-#include "VertexArray.hpp"
+module TE;
 
-#include <vulkan/vulkan.hpp>
-
-#include "Buffer.hpp"
+import std;
 
 namespace TE {
 VertexArray::VertexArray(const std::span<const VertexType> vertices,
@@ -31,4 +29,5 @@ void VertexArray::bind(const vk::CommandBuffer cmd) const {
 void VertexArray::draw(const vk::CommandBuffer cmd) const {
   cmd.drawIndexed(index_count, 1, 0, 0, 0);
 }
+
 }  // namespace TE

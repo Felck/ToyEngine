@@ -1,10 +1,12 @@
-#pragma once
+export module TE:Device;
 
-#include <GLFW/glfw3.h>
+import std;
 
-#include <vulkan/vulkan.hpp>
+import GLFW;
+import Vulkan;
 
-namespace TE {
+export namespace TE {
+
 class Device {
  public:
   Device(GLFWwindow* window);
@@ -15,7 +17,7 @@ class Device {
   inline vk::PhysicalDevice getGPU() const { return physical_device; }
   inline vk::Device getDevice() const { return logical_device; }
   inline vk::Queue getQueue() const { return queue; }
-  inline uint32_t getGraphicsQueueIndex() const { return graphics_queue_index; }
+  inline std::uint32_t getGraphicsQueueIndex() const { return graphics_queue_index; }
   inline const vk::PhysicalDeviceProperties& getProperties() const { return properties; }
 
  private:
@@ -30,7 +32,8 @@ class Device {
   vk::Device logical_device;
   vk::Queue queue;
   vk::DebugUtilsMessengerEXT debug_messenger;
-  uint32_t graphics_queue_index;
+  std::uint32_t graphics_queue_index;
   vk::PhysicalDeviceProperties properties;
 };
+
 }  // namespace TE

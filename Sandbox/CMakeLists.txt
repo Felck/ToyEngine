@@ -1,6 +1,15 @@
-file(GLOB_RECURSE SANDBOX_CC src/*.cpp )
+file(GLOB_RECURSE SANDBOX_CC CONFIGURE_DEPENDS src/*.cpp )
 
 add_executable(sandbox ${SANDBOX_CC})
+
+# C++20 modules
+file(GLOB SANDBOX_MODULES CONFIGURE_DEPENDS src/*.cppm )
+target_sources(sandbox PRIVATE
+  FILE_SET cxx_modules
+  TYPE CXX_MODULES
+  FILES ${SANDBOX_MODULES}
+)
+
 add_dependencies(sandbox toyengine)
 target_link_libraries(sandbox toyengine)
 
@@ -21,7 +30,7 @@ foreach(GLSL ${GLSL_SOURCE_FILES})
   )
   list(APPEND SPIRV_BINARY_FILES ${SPIRV})
 endforeach(GLSL)
-  
+
 add_custom_target(shaders DEPENDS ${SPIRV_BINARY_FILES})
 add_dependencies(sandbox shaders)
 

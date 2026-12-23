@@ -1,10 +1,12 @@
-#pragma once
+export module TE:Buffer;
 
-#include <vulkan/vulkan.hpp>
+import std;
 
-#include "ToyEngine/Renderer/Allocator.hpp"
+import Vulkan;
+import VMA;
 
-namespace TE {
+export namespace TE {
+
 class Buffer {
  public:
   Buffer(vk::DeviceSize size, vk::BufferUsageFlags usage, VmaAllocationCreateFlags flags);
@@ -40,7 +42,7 @@ class Buffer {
     return Buffer{
         size,
         vk::BufferUsageFlagBits::eUniformBuffer | vk::BufferUsageFlagBits::eTransferDst,
-        VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+        VMA::ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE | VMA::ALLOCATION_CREATE_MAPPED,
     };
   }
 
@@ -48,15 +50,16 @@ class Buffer {
     return Buffer{
         size,
         vk::BufferUsageFlagBits::eTransferSrc,
-        VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+        VMA::ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE | VMA::ALLOCATION_CREATE_MAPPED,
     };
   }
 
  private:
   void destroy();
 
-  VkBuffer buffer = VK_NULL_HANDLE;
-  VmaAllocation allocation = VK_NULL_HANDLE;
-  vk::DeviceSize size = 0;
+  VkBuffer buffer;
+  VmaAllocation allocation;
+  vk::DeviceSize size;
 };
+
 }  // namespace TE

@@ -1,20 +1,11 @@
-#include "GraphicsContext.hpp"
+module;
 
-#include <GLFW/glfw3.h>
+#include <cassert>
+#include <cstddef>
 
-#include <array>
-#include <glm/glm.hpp>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_structs.hpp>
+module TE;
 
-#include "ToyEngine/Renderer/Device.hpp"
-#include "ToyEngine/Renderer/Scene.hpp"
-#include "ToyEngine/Renderer/Shader.hpp"
-#include "ToyEngine/Renderer/SwapChain.hpp"
-#include "ToyEngine/Renderer/VertexArray.hpp"
-
-// instantiate the default dispatcher
-VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
+import std;
 
 namespace TE {
 
@@ -79,7 +70,7 @@ void GraphicsContext::beginFrame() {
   auto device = this->device.getDevice();
   auto& frame = frame_data[current_frame];
 
-  (void)device.waitForFences(frame.submit_fence, true, UINT64_MAX);
+  (void)device.waitForFences(frame.submit_fence, true, std::numeric_limits<std::uint64_t>::max());
   swapchain.acquireNextImage(frame.acquire_semaphore);
   device.resetFences(frame.submit_fence);
   device.resetCommandPool(frame.command_pool);
@@ -109,7 +100,7 @@ void GraphicsContext::endFrame() {
   queue.submit(submit_info, frame.submit_fence);
 
   vk::SwapchainKHR swc = swapchain.get();
-  uint32_t image = swapchain.getImage();
+  std::uint32_t image = swapchain.getImage();
 
   vk::PresentInfoKHR present_info{
       .waitSemaphoreCount = 1,
@@ -282,7 +273,7 @@ void GraphicsContext::createGraphicsPipeline() {
   };
 
   vk::PipelineDynamicStateCreateInfo dynamic_state{
-      .dynamicStateCount = static_cast<uint32_t>(dynamic_states.size()),
+      .dynamicStateCount = static_cast<std::uint32_t>(dynamic_states.size()),
       .pDynamicStates = dynamic_states.data(),
   };
 
@@ -451,4 +442,5 @@ void GraphicsContext::endTransientExecution(vk::CommandBuffer cmd) const {
   device.getQueue().waitIdle();
   device.getDevice().freeCommandBuffers(transient_command_pool, cmd);
 }
+
 }  // namespace TE

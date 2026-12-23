@@ -1,10 +1,8 @@
-#include "Window.hpp"
+module;
 
-#include <GLFW/glfw3.h>
+module TE;
 
-#include "ToyEngine/Events/KeyEvent.hpp"
-#include "ToyEngine/Events/MouseEvent.hpp"
-#include "ToyEngine/Events/WindowEvent.hpp"
+import std;
 
 namespace TE {
 

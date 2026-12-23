@@ -1,9 +1,13 @@
-#pragma once
+export module TE:Input;
 
-#include "GLFW/glfw3.h"
-#include "ToyEngine/Core/KeyCodes.hpp"
+import std;
 
-namespace TE {
+import GLFW;
+
+import :KeyCodes;
+
+export namespace TE {
+
 class Input {
  public:
   static void init(GLFWwindow* window);
@@ -16,4 +20,5 @@ class Input {
  private:
   static GLFWwindow* window;
 };
+
 }  // namespace TE

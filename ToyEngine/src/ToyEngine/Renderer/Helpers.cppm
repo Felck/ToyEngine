@@ -1,8 +1,11 @@
-#pragma once
+export module TE:Helpers;
 
-#include <vulkan/vulkan.hpp>
+import std;
 
-namespace TE {
+import Vulkan;
+
+export namespace TE {
+
 inline vk::ImageView createImageView(vk::Device device, vk::Image image, vk::Format format) {
   vk::ImageViewCreateInfo view_info{
       .image = image,
