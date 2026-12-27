@@ -1,7 +1,5 @@
 module;
 
-#include <cassert>
-
 module TE;
 
 import std;
@@ -203,14 +201,36 @@ void Device::createLogicalDevice() {
       .features = device_features,
   };
   physical_device.getFeatures2(&device_features_2);
-  assert(device_features_2.features.samplerAnisotropy);
-  assert(descriptor_indexing_features.shaderSampledImageArrayNonUniformIndexing);
-  assert(descriptor_indexing_features.descriptorBindingSampledImageUpdateAfterBind);
-  assert(descriptor_indexing_features.shaderUniformBufferArrayNonUniformIndexing);
-  assert(descriptor_indexing_features.descriptorBindingUniformBufferUpdateAfterBind);
-  assert(descriptor_indexing_features.shaderStorageBufferArrayNonUniformIndexing);
-  assert(descriptor_indexing_features.descriptorBindingStorageBufferUpdateAfterBind);
-  assert(descriptor_indexing_features.runtimeDescriptorArray);
+  if (!device_features_2.features.samplerAnisotropy) {
+    throw std::runtime_error("Required device feature not supported: samplerAnisotropy.");
+  }
+  if (!descriptor_indexing_features.shaderSampledImageArrayNonUniformIndexing) {
+    throw std::runtime_error(
+        "Required device feature not supported: shaderSampledImageArrayNonUniformIndexing.");
+  }
+  if (!descriptor_indexing_features.descriptorBindingSampledImageUpdateAfterBind) {
+    throw std::runtime_error(
+        "Required device feature not supported: descriptorBindingSampledImageUpdateAfterBind.");
+  }
+  if (!descriptor_indexing_features.shaderUniformBufferArrayNonUniformIndexing) {
+    throw std::runtime_error(
+        "Required device feature not supported: shaderUniformBufferArrayNonUniformIndexing.");
+  }
+  if (!descriptor_indexing_features.descriptorBindingUniformBufferUpdateAfterBind) {
+    throw std::runtime_error(
+        "Required device feature not supported: descriptorBindingUniformBufferUpdateAfterBind.");
+  }
+  if (!descriptor_indexing_features.shaderStorageBufferArrayNonUniformIndexing) {
+    throw std::runtime_error(
+        "Required device feature not supported: shaderStorageBufferArrayNonUniformIndexing.");
+  }
+  if (!descriptor_indexing_features.descriptorBindingStorageBufferUpdateAfterBind) {
+    throw std::runtime_error(
+        "Required device feature not supported: descriptorBindingStorageBufferUpdateAfterBind.");
+  }
+  if (!descriptor_indexing_features.runtimeDescriptorArray) {
+    throw std::runtime_error("Required device feature not supported: runtimeDescriptorArray.");
+  }
 
   vk::DeviceCreateInfo device_info{
       .pNext = &device_features_2,

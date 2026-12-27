@@ -22,7 +22,9 @@ void Window::init(const WindowProps& props) {
   data.width = props.Width;
   data.height = props.Height;
 
-  glfwInit();
+  if (!glfwInit()) {
+    throw std::runtime_error("Failed to initialize GLFW.");
+  }
 
   glfwSetErrorCallback([]([[maybe_unused]] int error, const char* description) {
     std::cerr << description << std::endl;
@@ -32,6 +34,9 @@ void Window::init(const WindowProps& props) {
 
   window =
       glfwCreateWindow((int)props.Width, (int)props.Height, data.title.c_str(), nullptr, nullptr);
+  if (window == nullptr) {
+    throw std::runtime_error("Failed to create window.");
+  }
 
   glfwSetWindowUserPointer(window, &data);
 

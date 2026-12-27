@@ -1,7 +1,5 @@
 module;
 
-#include <cassert>
-
 module TE;
 
 import std;
@@ -11,7 +9,9 @@ namespace TE {
 GLFWwindow* Input::window = nullptr;
 
 void Input::init(GLFWwindow* window) {
-  assert(Input::window == nullptr);
+  if (Input::window != nullptr) {
+    throw std::runtime_error("Input is already initialized.");
+  }
   Input::window = window;
 }
 

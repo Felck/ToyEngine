@@ -1,6 +1,5 @@
 module;
 
-#include <cassert>
 #include <cstddef>
 
 module TE;
@@ -13,7 +12,9 @@ GraphicsContext* GraphicsContext::instance = nullptr;
 
 GraphicsContext::GraphicsContext(GLFWwindow* window)
     : device{window}, allocator{device}, swapchain{window, device} {
-  assert(instance == nullptr);
+  if (instance != nullptr) {
+    throw std::runtime_error("GraphicsContext is already initialized.");
+  }
   instance = this;
 
   // transient command pool
