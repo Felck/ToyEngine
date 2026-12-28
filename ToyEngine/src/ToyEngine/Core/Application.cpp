@@ -25,16 +25,18 @@ void Application::run() {
 
     window->onUpdate();
 
-    GraphicsContext::get().beginFrame();
-    for (auto layer : layerStack) {
-      layer->onUpdate(delta_time);
+    if (GraphicsContext::get().beginFrame()) {
+      for (auto layer : layerStack) {
+        layer->onUpdate(delta_time);
+      }
+      GraphicsContext::get().endFrame();
     }
-    GraphicsContext::get().endFrame();
   }
 }
 
 void Application::onEvent(Event& e) {
-  e.dispatch<WindowCloseEvent>([this](WindowCloseEvent& e) { return onWindowClose(e); });
+  e.dispatch<WindowCloseEvent>([this](auto& e) { return onWindowClose(e); });
+  e.dispatch<FramebufferResizeEvent>([this](auto& e) { return onFramebufferResize(e); });
 
   for (auto it = layerStack.rbegin(); it != layerStack.rend(); ++it) {
     if (e.handled) {
@@ -48,8 +50,13 @@ void Application::pushLayer(Layer* layer) { layerStack.pushLayer(layer); }
 
 void Application::pushOverlay(Layer* layer) { layerStack.pushOverlay(layer); }
 
-bool Application::onWindowClose([[maybe_unused]] WindowCloseEvent& e) {
+bool Application::onWindowClose(WindowCloseEvent&) {
   running = false;
+  return true;
+}
+
+bool Application::onFramebufferResize(FramebufferResizeEvent&) {
+  GraphicsContext::get().onFramebufferResize();
   return true;
 }
 

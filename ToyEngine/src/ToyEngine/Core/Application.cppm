@@ -25,6 +25,7 @@ class Application {
 
  private:
   bool onWindowClose(WindowCloseEvent& e);
+  bool onFramebufferResize(FramebufferResizeEvent& e);
 
   std::unique_ptr<Window> window;
   LayerStack layerStack;

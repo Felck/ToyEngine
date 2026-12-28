@@ -18,6 +18,7 @@ class SwapChain {
   void createFramebuffers(vk::RenderPass render_pass);
   void destroyFramebuffers();
   void acquireNextImage(vk::Semaphore acquire_semaphore);
+  bool needsResize() const;
 
   inline vk::SwapchainKHR get() const { return swapchain; }
   inline vk::Format getFormat() const { return format; }
@@ -30,6 +31,7 @@ class SwapChain {
  private:
   void init();
   void destroy();
+  vk::Extent2D computeExtent() const;
   vk::SurfaceFormatKHR selectSurfaceFormat(const std::vector<vk::Format>& preferred);
 
   GLFWwindow* window;

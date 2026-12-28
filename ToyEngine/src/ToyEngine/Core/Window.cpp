@@ -50,6 +50,13 @@ void Window::init(const WindowProps& props) {
     data.event_callback(event);
   });
 
+  glfwSetFramebufferSizeCallback(window, [](GLFWwindow* window, int width, int height) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+
+    FramebufferResizeEvent event(width, height);
+    data.event_callback(event);
+  });
+
   glfwSetWindowCloseCallback(window, [](GLFWwindow* window) {
     WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
     WindowCloseEvent event;

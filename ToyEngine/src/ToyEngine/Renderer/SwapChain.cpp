@@ -18,19 +18,7 @@ void SwapChain::init() {
       {vk::Format::eR8G8B8A8Srgb, vk::Format::eB8G8R8A8Srgb, vk::Format::eA8B8G8R8SrgbPack32});
 
   // extent
-  vk::Extent2D extent;
-  if (capabilities.currentExtent.width != std::numeric_limits<std::uint32_t>::max()) {
-    extent = capabilities.currentExtent;
-  } else {
-    int width, height;
-    glfwGetFramebufferSize(window, &width, &height);
-
-    extent.width = std::clamp(static_cast<std::uint32_t>(width), capabilities.minImageExtent.width,
-                              capabilities.maxImageExtent.width);
-    extent.height =
-        std::clamp(static_cast<std::uint32_t>(height), capabilities.minImageExtent.height,
-                   capabilities.maxImageExtent.height);
-  }
+  vk::Extent2D extent = computeExtent();
 
   // images
   std::uint32_t image_count = capabilities.minImageCount + 1;
@@ -89,6 +77,35 @@ void SwapChain::destroy() {
   }
 }
 
+vk::Extent2D SwapChain::computeExtent() const {
+  auto capabilities = device.getGPU().getSurfaceCapabilitiesKHR(device.getSurface());
+
+  if (capabilities.currentExtent.width != std::numeric_limits<std::uint32_t>::max()) {
+    return capabilities.currentExtent;
+  }
+
+  int width, height;
+  glfwGetFramebufferSize(window, &width, &height);
+
+  return vk::Extent2D{
+      .width = std::clamp(static_cast<std::uint32_t>(width), capabilities.minImageExtent.width,
+                          capabilities.maxImageExtent.width),
+      .height = std::clamp(static_cast<std::uint32_t>(height), capabilities.minImageExtent.height,
+                           capabilities.maxImageExtent.height),
+  };
+}
+
+bool SwapChain::needsResize() const {
+  int width, height;
+  glfwGetFramebufferSize(window, &width, &height);
+  if (width <= 0 || height <= 0) {
+    return false;
+  }
+
+  vk::Extent2D desired = computeExtent();
+  return desired.width != extent.width || desired.height != extent.height;
+}
+
 void SwapChain::createFramebuffers(vk::RenderPass render_pass) {
   this->render_pass = render_pass;
   this->framebuffers.resize(this->image_views.size());
@@ -117,30 +134,34 @@ void SwapChain::destroyFramebuffers() {
 }
 
 void SwapChain::acquireNextImage(vk::Semaphore acquire_semaphore) {
-  vk::Result res;
-  std::tie(res, current_image) = device.getDevice().acquireNextImageKHR(
-      swapchain, std::numeric_limits<std::uint64_t>::max(), acquire_semaphore);
-  if (res == vk::Result::eErrorOutOfDateKHR) {
-    resize();
-    acquireNextImage(acquire_semaphore);
-    return;
-  } else if (res == vk::Result::eSuboptimalKHR) {
-    vk::PipelineStageFlags psf[] = {vk::PipelineStageFlagBits::eBottomOfPipe};
-    vk::SubmitInfo submit_info{
-        .waitSemaphoreCount = 1,
-        .pWaitSemaphores = &acquire_semaphore,
-        .pWaitDstStageMask = psf,
-    };
-    // clear signaled semaphore
-    device.getQueue().submit(submit_info);
+  constexpr std::uint32_t max_attempts = 3;
+  for (std::uint32_t attempt = 0; attempt < max_attempts; ++attempt) {
+    vk::Result res;
+    std::tie(res, current_image) = device.getDevice().acquireNextImageKHR(
+        swapchain, std::numeric_limits<std::uint64_t>::max(), acquire_semaphore);
 
-    resize();
-    acquireNextImage(acquire_semaphore);
-    return;
-  } else if (res != vk::Result::eSuccess) {
-    device.getQueue().waitIdle();
-    throw std::runtime_error("Failed to acquire swap chain image!");
+    if (res == vk::Result::eSuccess) {
+      return;
+    }
+
+    if (res == vk::Result::eSuboptimalKHR) {
+      // clear signaled semaphore
+      vk::PipelineStageFlags psf[] = {vk::PipelineStageFlagBits::eBottomOfPipe};
+      vk::SubmitInfo submit_info{
+          .waitSemaphoreCount = 1,
+          .pWaitSemaphores = &acquire_semaphore,
+          .pWaitDstStageMask = psf,
+      };
+      device.getQueue().submit(submit_info);
+    }
+
+    if (attempt + 1 < max_attempts) {
+      resize();
+    }
   }
+
+  device.getQueue().waitIdle();
+  throw std::runtime_error("Failed to acquire swap chain image!");
 }
 
 vk::SurfaceFormatKHR SwapChain::selectSurfaceFormat(const std::vector<vk::Format>& preferred) {

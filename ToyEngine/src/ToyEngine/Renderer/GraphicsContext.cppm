@@ -42,7 +42,11 @@ class GraphicsContext {
   }
   inline std::uint32_t uboFrameBase() const { return current_frame * UBO_SLOTS_PER_FRAME; }
 
-  void beginFrame();
+  void onFramebufferResize() { framebuffer_dirty = true; }
+
+  // Returns false when the frame should be skipped.
+  // The caller must then also skip endFrame().
+  bool beginFrame();
   void endFrame();
   void beginPass();
   void endPass();
@@ -70,6 +74,7 @@ class GraphicsContext {
     vk::Semaphore acquire_semaphore;
   };
 
+  GLFWwindow* window;
   Device device;
   Allocator allocator;
   SwapChain swapchain;
@@ -78,6 +83,7 @@ class GraphicsContext {
 
   std::vector<FrameData> frame_data;
   std::uint32_t current_frame = 0;
+  bool framebuffer_dirty = false;
 
   static GraphicsContext* instance;
 };

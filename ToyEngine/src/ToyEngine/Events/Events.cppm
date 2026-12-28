@@ -15,7 +15,7 @@ export namespace TE {
 // clang-format off
 enum class EventType {
   None = 0,
-  WindowClose, WindowResize, WindowFocus, WindowLostFocus,
+  WindowClose, WindowResize, FramebufferResize, WindowFocus, WindowLostFocus,
   KeyPressed, KeyReleased,
   MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseScrolled
 };
@@ -151,6 +151,21 @@ class WindowResizeEvent : public Event {
   IMPL_EVENT_TYPE(WindowResize)
 
   WindowResizeEvent(std::uint32_t width, std::uint32_t height) : width(width), height(height) {}
+
+  std::uint32_t getWidth() const { return width; }
+  std::uint32_t getHeight() const { return height; }
+
+ private:
+  std::uint32_t width, height;
+};
+
+class FramebufferResizeEvent : public Event {
+ public:
+  IMPL_EVENT_CATEGORY(WindowCategory)
+  IMPL_EVENT_TYPE(FramebufferResize)
+
+  FramebufferResizeEvent(std::uint32_t width, std::uint32_t height)
+      : width(width), height(height) {}
 
   std::uint32_t getWidth() const { return width; }
   std::uint32_t getHeight() const { return height; }

@@ -45,7 +45,8 @@ GraphicsPipelineConfig defaultPipelineConfig() {
 GraphicsContext* GraphicsContext::instance = nullptr;
 
 GraphicsContext::GraphicsContext(GLFWwindow* window)
-    : device{window},
+    : window{window},
+      device{window},
       allocator{device},
       swapchain{window, device},
       pipeline{device, swapchain.getFormat(), defaultPipelineConfig()} {
@@ -81,7 +82,20 @@ GraphicsContext::~GraphicsContext() {
   instance = nullptr;
 }
 
-void GraphicsContext::beginFrame() {
+bool GraphicsContext::beginFrame() {
+  int fb_width, fb_height;
+  glfwGetFramebufferSize(window, &fb_width, &fb_height);
+  if (fb_width <= 0 || fb_height <= 0) {
+    return false;
+  }
+
+  if (framebuffer_dirty) {
+    framebuffer_dirty = false;
+    if (swapchain.needsResize()) {
+      swapchain.resize();
+    }
+  }
+
   auto device = this->device.getDevice();
   auto& frame = frame_data[current_frame];
 
@@ -92,6 +106,8 @@ void GraphicsContext::beginFrame() {
 
   vk::CommandBufferBeginInfo begin_info{.flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit};
   frame.command_buffer.begin(begin_info);
+
+  return true;
 }
 
 void GraphicsContext::endFrame() {
