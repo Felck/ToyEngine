@@ -8,10 +8,47 @@ import std;
 
 namespace TE {
 
+namespace {
+GraphicsPipelineConfig defaultPipelineConfig() {
+  GraphicsPipelineConfig config;
+  config.vertex_shader = "triangle.vert";
+  config.fragment_shader = "triangle.frag";
+  config.vertex_bindings = {
+      vk::VertexInputBindingDescription{
+          .binding = 0,
+          .stride = sizeof(VertexArray::VertexType),
+          .inputRate = vk::VertexInputRate::eVertex,
+      },
+  };
+  config.vertex_attributes = {
+      vk::VertexInputAttributeDescription{
+          .location = 0,
+          .binding = 0,
+          .format = vk::Format::eR32G32Sfloat,
+          .offset = offsetof(VertexArray::VertexType, pos),
+      },
+      vk::VertexInputAttributeDescription{
+          .location = 1,
+          .binding = 0,
+          .format = vk::Format::eR32G32Sfloat,
+          .offset = offsetof(VertexArray::VertexType, uv),
+      },
+  };
+  config.push_constant_size = sizeof(DrawParameters);
+  config.uniform_buffer_count = GraphicsContext::UNIFORM_BUFFER_COUNT;
+  config.storage_buffer_count = GraphicsContext::STORAGE_BUFFER_COUNT;
+  config.texture_count = GraphicsContext::TEXTURE_COUNT;
+  return config;
+}
+}  // namespace
+
 GraphicsContext* GraphicsContext::instance = nullptr;
 
 GraphicsContext::GraphicsContext(GLFWwindow* window)
-    : device{window}, allocator{device}, swapchain{window, device} {
+    : device{window},
+      allocator{device},
+      swapchain{window, device},
+      pipeline{device, swapchain.getFormat(), defaultPipelineConfig()} {
   if (instance != nullptr) {
     throw std::runtime_error("GraphicsContext is already initialized.");
   }
@@ -24,10 +61,7 @@ GraphicsContext::GraphicsContext(GLFWwindow* window)
   };
   transient_command_pool = device.getDevice().createCommandPool(pool_info);
 
-  createRenderPass();
-  createDescriptorSets();
-  createGraphicsPipeline();
-  swapchain.createFramebuffers(render_pass);
+  swapchain.createFramebuffers(pipeline.getRenderPass());
   createFrameData();
 }
 
@@ -38,26 +72,6 @@ GraphicsContext::~GraphicsContext() {
     device.destroySemaphore(frame.acquire_semaphore);
     device.destroyFence(frame.submit_fence);
     device.destroyCommandPool(frame.command_pool);
-  }
-
-  if (graphics_pipeline) {
-    device.destroyPipeline(graphics_pipeline);
-  }
-
-  if (pipeline_layout) {
-    device.destroyPipelineLayout(pipeline_layout);
-  }
-
-  if (descriptor_pool) {
-    device.destroyDescriptorPool(descriptor_pool);
-  }
-
-  if (descriptor_set_layout) {
-    device.destroyDescriptorSetLayout(descriptor_set_layout);
-  }
-
-  if (render_pass) {
-    device.destroyRenderPass(render_pass);
   }
 
   if (transient_command_pool) {
@@ -131,7 +145,7 @@ void GraphicsContext::beginPass() {
   vk::Rect2D scissor{{0, 0}, extent};
 
   vk::RenderPassBeginInfo render_pass_info{
-      .renderPass = render_pass,
+      .renderPass = pipeline.getRenderPass(),
       .framebuffer = swapchain.getFramebuffer(),
       .renderArea = {{0, 0}, extent},
       .clearValueCount = 1,
@@ -140,7 +154,7 @@ void GraphicsContext::beginPass() {
 
   auto& frame = frame_data[current_frame];
   frame.command_buffer.beginRenderPass(render_pass_info, vk::SubpassContents::eInline);
-  frame.command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics, graphics_pipeline);
+  pipeline.bind(frame.command_buffer);
   frame.command_buffer.setViewport(0, viewport);
   frame.command_buffer.setScissor(0, scissor);
 }
@@ -148,249 +162,6 @@ void GraphicsContext::beginPass() {
 void GraphicsContext::endPass() {
   auto& frame = frame_data[current_frame];
   frame.command_buffer.endRenderPass();
-}
-
-void GraphicsContext::createRenderPass() {
-  vk::AttachmentDescription color_attachment{
-      .format = swapchain.getFormat(),
-      .samples = vk::SampleCountFlagBits::e1,
-      .loadOp = vk::AttachmentLoadOp::eClear,
-      .storeOp = vk::AttachmentStoreOp::eStore,
-      .stencilLoadOp = vk::AttachmentLoadOp::eDontCare,
-      .stencilStoreOp = vk::AttachmentStoreOp::eDontCare,
-      .initialLayout = vk::ImageLayout::eUndefined,
-      .finalLayout = vk::ImageLayout::ePresentSrcKHR,
-  };
-
-  vk::AttachmentReference color_attachment_ref{
-      .attachment = 0,
-      .layout = vk::ImageLayout::eColorAttachmentOptimal,
-  };
-
-  vk::SubpassDescription subpass{
-      .pipelineBindPoint = vk::PipelineBindPoint::eGraphics,
-      .colorAttachmentCount = 1,
-      .pColorAttachments = &color_attachment_ref,
-  };
-
-  vk::SubpassDependency dependency{
-      .srcSubpass = vk::SubpassExternal,
-      .dstSubpass = 0,
-      .srcStageMask = vk::PipelineStageFlagBits::eColorAttachmentOutput,
-      .dstStageMask = vk::PipelineStageFlagBits::eColorAttachmentOutput,
-      .srcAccessMask = vk::AccessFlagBits::eNone,
-      .dstAccessMask = vk::AccessFlagBits::eColorAttachmentWrite,
-  };
-
-  vk::RenderPassCreateInfo render_pass_info{
-      .attachmentCount = 1,
-      .pAttachments = &color_attachment,
-      .subpassCount = 1,
-      .pSubpasses = &subpass,
-      .dependencyCount = 1,
-      .pDependencies = &dependency,
-  };
-
-  render_pass = device.getDevice().createRenderPass(render_pass_info);
-}
-
-void GraphicsContext::createDescriptorSets() {
-  std::array<vk::DescriptorSetLayoutBinding, 3> layout_bindings = {
-      vk::DescriptorSetLayoutBinding{
-          .binding = 0,
-          .descriptorType = vk::DescriptorType::eUniformBuffer,
-          .descriptorCount = UNIFORM_BUFFER_COUNT,
-          .stageFlags = vk::ShaderStageFlagBits::eAll,
-      },
-      {
-          .binding = 1,
-          .descriptorType = vk::DescriptorType::eStorageBuffer,
-          .descriptorCount = STORAGE_BUFFER_COUNT,
-          .stageFlags = vk::ShaderStageFlagBits::eAll,
-      },
-      {
-          .binding = 2,
-          .descriptorType = vk::DescriptorType::eCombinedImageSampler,
-          .descriptorCount = TEXTURE_COUNT,
-          .stageFlags = vk::ShaderStageFlagBits::eAll,
-      },
-  };
-  std::array<vk::DescriptorBindingFlags, layout_bindings.size()> layout_flags = {
-      vk::DescriptorBindingFlagBits::ePartiallyBound |
-          vk::DescriptorBindingFlagBits::eUpdateAfterBind,
-      vk::DescriptorBindingFlagBits::ePartiallyBound |
-          vk::DescriptorBindingFlagBits::eUpdateAfterBind,
-      vk::DescriptorBindingFlagBits::ePartiallyBound |
-          vk::DescriptorBindingFlagBits::eUpdateAfterBind,
-  };
-  vk::DescriptorSetLayoutBindingFlagsCreateInfoEXT binding_flags{
-      .bindingCount = layout_flags.size(),
-      .pBindingFlags = layout_flags.data(),
-  };
-  vk::DescriptorSetLayoutCreateInfo layout_info{
-      .pNext = &binding_flags,
-      .flags = vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool,
-      .bindingCount = layout_bindings.size(),
-      .pBindings = layout_bindings.data(),
-  };
-  descriptor_set_layout = device.getDevice().createDescriptorSetLayout(layout_info);
-
-  std::array<vk::DescriptorPoolSize, layout_bindings.size()> pool_sizes = {
-      vk::DescriptorPoolSize{
-          .type = vk::DescriptorType::eUniformBuffer,
-          .descriptorCount = UNIFORM_BUFFER_COUNT,
-      },
-      {
-          .type = vk::DescriptorType::eStorageBuffer,
-          .descriptorCount = STORAGE_BUFFER_COUNT,
-      },
-      {
-          .type = vk::DescriptorType::eCombinedImageSampler,
-          .descriptorCount = TEXTURE_COUNT,
-      },
-  };
-  vk::DescriptorPoolCreateInfo pool_info{
-      .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind,
-      .maxSets = 1,
-      .poolSizeCount = pool_sizes.size(),
-      .pPoolSizes = pool_sizes.data(),
-  };
-  descriptor_pool = device.getDevice().createDescriptorPool(pool_info);
-
-  vk::DescriptorSetAllocateInfo alloc_info{
-      .descriptorPool = descriptor_pool,
-      .descriptorSetCount = 1,
-      .pSetLayouts = &descriptor_set_layout,
-  };
-  descriptor_set = device.getDevice().allocateDescriptorSets(alloc_info)[0];
-}
-
-void GraphicsContext::createGraphicsPipeline() {
-  auto device = this->device.getDevice();
-
-  std::array<vk::DynamicState, 2> dynamic_states{
-      vk::DynamicState::eViewport,
-      vk::DynamicState::eScissor,
-  };
-
-  vk::PipelineDynamicStateCreateInfo dynamic_state{
-      .dynamicStateCount = static_cast<std::uint32_t>(dynamic_states.size()),
-      .pDynamicStates = dynamic_states.data(),
-  };
-
-  vk::VertexInputBindingDescription binding_desc{
-      .binding = 0,
-      .stride = sizeof(VertexArray::VertexType),
-      .inputRate = vk::VertexInputRate::eVertex,
-  };
-
-  std::array<vk::VertexInputAttributeDescription, 2> attribute_descs = {
-      vk::VertexInputAttributeDescription{
-          .location = 0,
-          .binding = 0,
-          .format = vk::Format::eR32G32Sfloat,
-          .offset = offsetof(VertexArray::VertexType, pos),
-      },
-      {
-          .location = 1,
-          .binding = 0,
-          .format = vk::Format::eR32G32Sfloat,
-          .offset = offsetof(VertexArray::VertexType, uv),
-      },
-  };
-
-  vk::PipelineVertexInputStateCreateInfo vertex_input{
-      .vertexBindingDescriptionCount = 1,
-      .pVertexBindingDescriptions = &binding_desc,
-      .vertexAttributeDescriptionCount = attribute_descs.size(),
-      .pVertexAttributeDescriptions = attribute_descs.data(),
-  };
-
-  vk::PipelineInputAssemblyStateCreateInfo input_assembly{
-      .topology = vk::PrimitiveTopology::eTriangleList,
-      .primitiveRestartEnable = vk::False,
-  };
-
-  vk::PipelineViewportStateCreateInfo viewport{
-      .viewportCount = 1,
-      .scissorCount = 1,
-  };
-
-  vk::PipelineRasterizationStateCreateInfo rasterization{
-      .depthClampEnable = vk::False,
-      .rasterizerDiscardEnable = vk::False,
-      .polygonMode = vk::PolygonMode::eFill,
-      .cullMode = vk::CullModeFlagBits::eBack,
-      .frontFace = vk::FrontFace::eClockwise,
-      .depthBiasEnable = vk::False,
-      .lineWidth = 1.0f,
-  };
-
-  vk::PipelineMultisampleStateCreateInfo multisampling{
-      .rasterizationSamples = vk::SampleCountFlagBits::e1,
-      .sampleShadingEnable = vk::False,
-  };
-
-  vk::PipelineDepthStencilStateCreateInfo depth_stencil;
-
-  vk::PipelineColorBlendAttachmentState blend_attachment{
-      .blendEnable = vk::False,
-      .colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-                        vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA,
-  };
-
-  vk::PipelineColorBlendStateCreateInfo color_blending{
-      .logicOpEnable = vk::False,
-      .attachmentCount = 1,
-      .pAttachments = &blend_attachment,
-  };
-
-  vk::PushConstantRange push_constants{
-      .stageFlags = vk::ShaderStageFlagBits::eVertex,
-      .offset = 0,
-      .size = sizeof(DrawParameters),
-  };
-
-  vk::PipelineLayoutCreateInfo pipeline_layout_info{
-      .setLayoutCount = 1,
-      .pSetLayouts = &descriptor_set_layout,
-      .pushConstantRangeCount = 1,
-      .pPushConstantRanges = &push_constants,
-  };
-
-  pipeline_layout = device.createPipelineLayout(pipeline_layout_info);
-
-  std::vector<Shader> shaders{
-      {"triangle.vert", ShaderType::VERTEX},
-      {"triangle.frag", ShaderType::FRAGMENT},
-  };
-  std::vector<vk::PipelineShaderStageCreateInfo> shader_stages;
-  for (auto& shader : shaders) {
-    shader_stages.emplace_back(shader.getStageCreateInfo(device));
-  }
-
-  vk::GraphicsPipelineCreateInfo pipeline_info{
-      .stageCount = 2,
-      .pStages = shader_stages.data(),
-      .pVertexInputState = &vertex_input,
-      .pInputAssemblyState = &input_assembly,
-      .pViewportState = &viewport,
-      .pRasterizationState = &rasterization,
-      .pMultisampleState = &multisampling,
-      .pDepthStencilState = &depth_stencil,
-      .pColorBlendState = &color_blending,
-      .pDynamicState = &dynamic_state,
-      .layout = pipeline_layout,
-      .renderPass = render_pass,
-      .subpass = 0,
-  };
-
-  vk::Result res;  // TODO: check result
-  std::tie(res, graphics_pipeline) = device.createGraphicsPipeline(nullptr, pipeline_info);
-
-  for (auto& stage : shader_stages) {
-    device.destroyShaderModule(stage.module);
-  }
 }
 
 void GraphicsContext::createFrameData() {

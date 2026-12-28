@@ -23,6 +23,7 @@ export import :VertexArray;
 export import :Texture;
 export import :Camera;
 export import :Scene;
+export import :GraphicsPipeline;
 export import :GraphicsContext;
 
 // ImGui

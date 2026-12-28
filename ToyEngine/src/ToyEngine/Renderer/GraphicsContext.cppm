@@ -9,6 +9,7 @@ import VMA;
 import :Device;
 import :Allocator;
 import :SwapChain;
+import :GraphicsPipeline;
 
 export namespace TE {
 
@@ -33,8 +34,8 @@ class GraphicsContext {
   inline vk::CommandPool getCommandPool() const { return transient_command_pool; }
   inline vk::Queue getQueue() const { return device.getQueue(); }
   inline std::uint32_t getGraphicsQueueIndex() const { return device.getGraphicsQueueIndex(); }
-  inline vk::DescriptorSet getDescriptorSet() const { return descriptor_set; }
-  inline vk::PipelineLayout getPipelineLayout() const { return pipeline_layout; }
+  inline vk::DescriptorSet getDescriptorSet() const { return pipeline.getDescriptorSet(); }
+  inline vk::PipelineLayout getPipelineLayout() const { return pipeline.getPipelineLayout(); }
   inline const SwapChain& getSwapChain() const { return swapchain; }
   inline vk::CommandBuffer getCommandBuffer() const {
     return frame_data[current_frame].command_buffer;
@@ -57,9 +58,6 @@ class GraphicsContext {
   }
 
  private:
-  void createRenderPass();
-  void createDescriptorSets();
-  void createGraphicsPipeline();
   void createFrameData();
 
   vk::CommandBuffer beginTransientExecution() const;
@@ -76,12 +74,7 @@ class GraphicsContext {
   Allocator allocator;
   SwapChain swapchain;
   vk::CommandPool transient_command_pool;
-  vk::RenderPass render_pass;
-  vk::DescriptorSetLayout descriptor_set_layout;
-  vk::DescriptorPool descriptor_pool;
-  vk::DescriptorSet descriptor_set;
-  vk::PipelineLayout pipeline_layout;
-  vk::Pipeline graphics_pipeline;
+  GraphicsPipeline pipeline;
 
   std::vector<FrameData> frame_data;
   std::uint32_t current_frame = 0;
