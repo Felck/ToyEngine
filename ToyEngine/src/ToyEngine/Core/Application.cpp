@@ -18,6 +18,8 @@ Application::Application() {
 Application::~Application() { GraphicsContext::get().getDevice().waitIdle(); }
 
 void Application::run() {
+  lastFrameTime = glfwGetTime();
+
   while (running) {
     Timestep time = glfwGetTime();
     Timestep delta_time = time - lastFrameTime;
