@@ -6,8 +6,8 @@ import TE;
 
 class MainLayer : public TE::Layer {
  public:
-  MainLayer() : Layer("Main") {
-    textures.emplace_back("assets/textures/Mona_Lisa.png", 0);
+  MainLayer(TE::GraphicsContext& ctx) : Layer("Main"), scene(ctx) {
+    textures.emplace_back(ctx, "assets/textures/Mona_Lisa.png", 0);
 
     const std::vector<TE::VertexArray::VertexType> quad{
         {{0.5, -0.5, 0.0}, {1.0, 0.0}},
@@ -58,8 +58,9 @@ class MainLayer : public TE::Layer {
 class Sandbox : public TE::Application {
  public:
   Sandbox() {
-    pushLayer(new MainLayer());
-    pushLayer(new TE::ImGuiLayer());
+    auto& ctx = getWindow().getGraphicsContext();
+    pushLayer(new MainLayer(ctx));
+    pushLayer(new TE::ImGuiLayer(ctx));
   }
 
   ~Sandbox() {}

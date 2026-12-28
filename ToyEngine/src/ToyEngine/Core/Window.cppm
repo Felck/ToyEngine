@@ -34,8 +34,7 @@ class Window {
   inline void setEventCallback(const EventCallbackFn& callback) { data.event_callback = callback; }
 
   inline GLFWwindow* getNativeWindow() const { return window; }
-
-  static std::unique_ptr<Window> create(const WindowProps& props = WindowProps());
+  inline GraphicsContext& getGraphicsContext() { return *graphics_context; }
 
  private:
   void init(const WindowProps& props);

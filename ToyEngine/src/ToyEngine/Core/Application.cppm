@@ -20,19 +20,16 @@ class Application {
   void pushLayer(Layer* layer);
   void pushOverlay(Layer* layer);
 
-  inline Window& getWindow() { return *window; }
-  inline static Application& get() { return *instance; }
+  inline Window& getWindow() { return window; }
 
  private:
   bool onWindowClose(WindowCloseEvent& e);
   bool onFramebufferResize(FramebufferResizeEvent& e);
 
-  std::unique_ptr<Window> window;
+  Window window;
   LayerStack layerStack;
   bool running = true;
   Timestep lastFrameTime = 0.0f;
-
-  static Application* instance;
 };
 
 }  // namespace TE

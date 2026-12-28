@@ -6,16 +6,12 @@ import std;
 
 namespace TE {
 
-Application* Application::instance = nullptr;
-
-Application::Application() {
-  instance = this;
-  window = Window::create();
-  window->setEventCallback([this](Event& e) { onEvent(e); });
-  Input::init(window->getNativeWindow());
+Application::Application() : window(WindowProps()) {
+  window.setEventCallback([this](Event& e) { onEvent(e); });
+  Input::init(window.getNativeWindow());
 }
 
-Application::~Application() { GraphicsContext::get().getDevice().waitIdle(); }
+Application::~Application() { window.getGraphicsContext().getDevice().waitIdle(); }
 
 void Application::run() {
   lastFrameTime = glfwGetTime();
@@ -25,13 +21,14 @@ void Application::run() {
     Timestep delta_time = time - lastFrameTime;
     lastFrameTime = time;
 
-    window->onUpdate();
+    window.onUpdate();
 
-    if (GraphicsContext::get().beginFrame()) {
+    auto& ctx = window.getGraphicsContext();
+    if (ctx.beginFrame()) {
       for (auto layer : layerStack) {
         layer->onUpdate(delta_time);
       }
-      GraphicsContext::get().endFrame();
+      ctx.endFrame();
     }
   }
 }
@@ -58,7 +55,7 @@ bool Application::onWindowClose(WindowCloseEvent&) {
 }
 
 bool Application::onFramebufferResize(FramebufferResizeEvent&) {
-  GraphicsContext::get().onFramebufferResize();
+  window.getGraphicsContext().onFramebufferResize();
   return true;
 }
 

@@ -4,7 +4,7 @@ import std;
 import StbImage;
 
 namespace TE {
-void createTextureSampler(vk::Sampler& sampler) {
+void createTextureSampler(GraphicsContext& ctx, vk::Sampler& sampler) {
   vk::SamplerCreateInfo sampler_info{
       .magFilter = vk::Filter::eLinear,
       .minFilter = vk::Filter::eLinear,
@@ -14,7 +14,7 @@ void createTextureSampler(vk::Sampler& sampler) {
       .addressModeW = vk::SamplerAddressMode::eRepeat,
       .mipLodBias = 0,
       .anisotropyEnable = vk::True,
-      .maxAnisotropy = GraphicsContext::get().getDeviceProperties().limits.maxSamplerAnisotropy,
+      .maxAnisotropy = ctx.getDeviceProperties().limits.maxSamplerAnisotropy,
       .compareEnable = vk::False,
       .compareOp = vk::CompareOp::eAlways,
       .minLod = 0,
@@ -23,22 +23,20 @@ void createTextureSampler(vk::Sampler& sampler) {
       .unnormalizedCoordinates = vk::False,
   };
 
-  auto err = GraphicsContext::get().getDevice().createSampler(&sampler_info, nullptr, &sampler);
+  auto err = ctx.getDevice().createSampler(&sampler_info, nullptr, &sampler);
   if (err != vk::Result::eSuccess) {
     throw std::runtime_error("Failed to create sampler");
   }
 }
 
-Texture::Texture(const std::string& path, std::uint32_t index) {
-  auto& ctx = GraphicsContext::get();
-
+Texture::Texture(GraphicsContext& ctx, const std::string& path, std::uint32_t index) : ctx(ctx) {
   int width, height, channels;
   stbi_uc* img = stbi_load(path.c_str(), &width, &height, &channels, STBI::RGB_ALPHA);
   if (!img) {
     throw std::runtime_error("Failed to load texture " + path);
   }
 
-  auto buffer = Buffer::createStagingBuffer(width * height * 4);
+  auto buffer = Buffer::createStagingBuffer(ctx, width * height * 4);
   buffer.write(img, width * height * 4, 0);
   stbi_image_free(img);
 
@@ -80,7 +78,7 @@ Texture::Texture(const std::string& path, std::uint32_t index) {
 
   img_view = createImageView(ctx.getDevice(), image, vk::Format::eR8G8B8A8Srgb);
 
-  createTextureSampler(sampler);
+  createTextureSampler(ctx, sampler);
 
   vk::DescriptorImageInfo desc_img_info{
       .sampler = sampler,
@@ -99,7 +97,6 @@ Texture::Texture(const std::string& path, std::uint32_t index) {
 }
 
 Texture::~Texture() {
-  auto& ctx = GraphicsContext::get();
   ctx.getDevice().destroySampler(sampler);
   ctx.getDevice().destroyImageView(img_view);
   vmaDestroyImage(ctx.getAllocator(), image, allocation);

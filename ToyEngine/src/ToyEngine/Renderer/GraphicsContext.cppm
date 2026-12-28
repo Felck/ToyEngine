@@ -24,8 +24,7 @@ class GraphicsContext {
   GraphicsContext(GLFWwindow* window);
   ~GraphicsContext();
 
-  inline static GraphicsContext& get() { return *instance; }
-
+  inline GLFWwindow* getNativeWindow() const { return window; }
   inline VmaAllocator getAllocator() const { return allocator.getAllocator(); }
   inline vk::Instance getInstance() const { return device.getInstance(); }
   inline vk::Device getDevice() const { return device.getDevice(); }
@@ -84,8 +83,6 @@ class GraphicsContext {
   std::vector<FrameData> frame_data;
   std::uint32_t current_frame = 0;
   bool framebuffer_dirty = false;
-
-  static GraphicsContext* instance;
 };
 
 }  // namespace TE

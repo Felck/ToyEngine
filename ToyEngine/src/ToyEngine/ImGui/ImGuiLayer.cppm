@@ -13,7 +13,7 @@ export namespace TE {
 
 class ImGuiLayer : public Layer {
  public:
-  ImGuiLayer();
+  ImGuiLayer(GraphicsContext& ctx);
   ~ImGuiLayer() = default;
 
   virtual void onAttach() override;
@@ -24,6 +24,7 @@ class ImGuiLayer : public Layer {
  private:
   void createRenderPass(const GraphicsContext& ctx);
 
+  GraphicsContext& ctx;
   bool block_events = true;
   vk::DescriptorPool descriptor_pool;
   vk::RenderPass render_pass;

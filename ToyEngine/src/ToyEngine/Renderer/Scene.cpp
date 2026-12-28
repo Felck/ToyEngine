@@ -10,9 +10,8 @@ constexpr vk::DeviceSize UBO_BUFFER_SIZE =
     GraphicsContext::MAX_FRAMES_IN_FLIGHT * GraphicsContext::UBO_SLOTS_PER_FRAME * UBO_SLOT_SIZE;
 }  // namespace
 
-Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
-  auto& ctx = TE::GraphicsContext::get();
-
+Scene::Scene(GraphicsContext& ctx)
+    : ubo{Buffer::createUniformBuffer(ctx, UBO_BUFFER_SIZE)}, ctx(ctx) {
   std::vector<vk::DescriptorBufferInfo> slot_infos(GraphicsContext::UNIFORM_BUFFER_COUNT);
   for (std::uint32_t slot = 0; slot < GraphicsContext::UNIFORM_BUFFER_COUNT; slot++) {
     slot_infos[slot] = vk::DescriptorBufferInfo{
@@ -33,7 +32,6 @@ Scene::Scene() : ubo{Buffer::createUniformBuffer(UBO_BUFFER_SIZE)} {
 }
 
 void Scene::draw() {
-  auto& ctx = TE::GraphicsContext::get();
   auto cmd = ctx.getCommandBuffer();
   ctx.beginPass();
   cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, ctx.getPipelineLayout(), 0,
@@ -53,7 +51,6 @@ void Scene::draw() {
 }
 
 void Scene::setWorldMatrix(ObjectHandle object, const glm::mat4& matrix) {
-  auto& ctx = TE::GraphicsContext::get();
   ubo.write(&matrix, UBO_SLOT_SIZE, (ctx.uboFrameBase() + object) * UBO_SLOT_SIZE);
 }
 

@@ -5,14 +5,17 @@ import std;
 import Vulkan;
 import VMA;
 
+import :GraphicsContext;
+
 export namespace TE {
 
 class Texture {
  public:
-  Texture(const std::string& path, std::uint32_t index);
+  Texture(GraphicsContext& ctx, const std::string& path, std::uint32_t index);
   ~Texture();
 
  private:
+  GraphicsContext& ctx;
   VkImage image;
   VmaAllocation allocation;
   vk::ImageView img_view;

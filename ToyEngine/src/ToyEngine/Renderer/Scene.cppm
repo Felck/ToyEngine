@@ -7,6 +7,7 @@ import glm;
 import :Camera;
 import :Buffer;
 import :VertexArray;
+import :GraphicsContext;
 
 export namespace TE {
 
@@ -19,11 +20,11 @@ using ObjectHandle = std::uint32_t;
 
 class Scene {
  public:
-  Scene();
+  Scene(GraphicsContext& ctx);
   void draw();
   inline ObjectHandle add(const std::span<const VertexArray::VertexType> vertices,
                           const std::span<const VertexArray::IndexType> indices) {
-    vertex_arrays.emplace_back(vertices, indices);
+    vertex_arrays.emplace_back(ctx, vertices, indices);
     return static_cast<ObjectHandle>(vertex_arrays.size()) - 1;
   }
   void setWorldMatrix(ObjectHandle object, const glm::mat4& matrix);
@@ -32,6 +33,7 @@ class Scene {
   Buffer ubo;
 
  private:
+  GraphicsContext& ctx;
   std::vector<VertexArray> vertex_arrays;
 };
 

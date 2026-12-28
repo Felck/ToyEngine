@@ -3,16 +3,16 @@ module TE;
 import std;
 
 namespace TE {
-VertexArray::VertexArray(const std::span<const VertexType> vertices,
+VertexArray::VertexArray(GraphicsContext& ctx, const std::span<const VertexType> vertices,
                          const std::span<const IndexType> indices)
-    : vertex_buffer(Buffer::createVertexBuffer(sizeof(VertexType) * vertices.size())),
-      index_buffer(Buffer::createIndexBuffer(sizeof(IndexType) * indices.size())),
+    : vertex_buffer(Buffer::createVertexBuffer(ctx, sizeof(VertexType) * vertices.size())),
+      index_buffer(Buffer::createIndexBuffer(ctx, sizeof(IndexType) * indices.size())),
       index_count(indices.size()) {
   vk::DeviceSize vertices_size{sizeof(VertexType) * vertices.size()};
   vk::DeviceSize indices_size{sizeof(IndexType) * indices.size()};
 
-  auto vertex_staging_buffer = Buffer::createStagingBuffer(vertices_size);
-  auto index_staging_buffer = Buffer::createStagingBuffer(indices_size);
+  auto vertex_staging_buffer = Buffer::createStagingBuffer(ctx, vertices_size);
+  auto index_staging_buffer = Buffer::createStagingBuffer(ctx, indices_size);
 
   vertex_staging_buffer.write(vertices.data(), vertices_size, 0);
   vertex_staging_buffer.copyTo(vertex_buffer);

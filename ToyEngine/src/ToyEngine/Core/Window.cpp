@@ -6,10 +6,6 @@ import std;
 
 namespace TE {
 
-std::unique_ptr<Window> Window::create(const WindowProps& props) {
-  return std::make_unique<Window>(props);
-}
-
 Window::Window(const WindowProps& props) {
   init(props);
   graphics_context = std::make_unique<GraphicsContext>(window);

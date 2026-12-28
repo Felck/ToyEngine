@@ -6,6 +6,7 @@ import glm;
 import Vulkan;
 
 import :Buffer;
+import :GraphicsContext;
 
 export namespace TE {
 
@@ -17,7 +18,8 @@ class VertexArray {
   };
   typedef std::uint16_t IndexType;
 
-  VertexArray(const std::span<const VertexType> vertices, const std::span<const IndexType> indices);
+  VertexArray(GraphicsContext& ctx, const std::span<const VertexType> vertices,
+              const std::span<const IndexType> indices);
 
   void bind(const vk::CommandBuffer cmd) const;
   void draw(const vk::CommandBuffer cmd) const;

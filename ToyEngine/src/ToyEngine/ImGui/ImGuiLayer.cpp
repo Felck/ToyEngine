@@ -5,7 +5,7 @@ import ImGui;
 
 namespace TE {
 
-ImGuiLayer::ImGuiLayer() : Layer("ImGuiLayer") {}
+ImGuiLayer::ImGuiLayer(GraphicsContext& ctx) : Layer("ImGuiLayer"), ctx(ctx) {}
 
 void ImGuiLayer::onAttach() {
   ImGui::CreateContext();
@@ -15,9 +15,7 @@ void ImGuiLayer::onAttach() {
 
   ImGui::StyleColorsDark();
 
-  Application& app = Application::get();
-  GLFWwindow* window = app.getWindow().getNativeWindow();
-  GraphicsContext& ctx = GraphicsContext::get();
+  GLFWwindow* window = ctx.getNativeWindow();
 
   vk::DescriptorPoolSize pool_sizes[] = {
       {vk::DescriptorType::eSampler, 1000},
@@ -57,7 +55,7 @@ void ImGuiLayer::onAttach() {
 }
 
 void ImGuiLayer::onDetach() {
-  const auto& device = GraphicsContext::get().getDevice();
+  const auto& device = ctx.getDevice();
   device.waitIdle();
 
   ImGui_ImplVulkan_Shutdown();
@@ -77,8 +75,8 @@ void ImGuiLayer::onUpdate([[maybe_unused]] Timestep dt) {
   ImGui::Render();
   ImDrawData* draw_data = ImGui::GetDrawData();
 
-  GraphicsContext::get().record([=, this](auto cmd) {
-    auto& swapchain = GraphicsContext::get().getSwapChain();
+  ctx.record([=, this](auto cmd) {
+    auto& swapchain = ctx.getSwapChain();
     vk::ClearValue clear_value{{{{0.01f, 0.01f, 0.033f, 1.0f}}}};
 
     vk::RenderPassBeginInfo render_pass_info{

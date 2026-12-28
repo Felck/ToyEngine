@@ -42,19 +42,12 @@ GraphicsPipelineConfig defaultPipelineConfig() {
 }
 }  // namespace
 
-GraphicsContext* GraphicsContext::instance = nullptr;
-
 GraphicsContext::GraphicsContext(GLFWwindow* window)
     : window{window},
       device{window},
       allocator{device},
       swapchain{window, device},
       pipeline{device, swapchain.getFormat(), defaultPipelineConfig()} {
-  if (instance != nullptr) {
-    throw std::runtime_error("GraphicsContext is already initialized.");
-  }
-  instance = this;
-
   // transient command pool
   vk::CommandPoolCreateInfo pool_info{
       .flags = vk::CommandPoolCreateFlagBits::eTransient,
@@ -78,8 +71,6 @@ GraphicsContext::~GraphicsContext() {
   if (transient_command_pool) {
     device.destroyCommandPool(transient_command_pool);
   }
-
-  instance = nullptr;
 }
 
 bool GraphicsContext::beginFrame() {
